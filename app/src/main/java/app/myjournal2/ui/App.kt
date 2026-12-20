@@ -3,6 +3,13 @@ package app.myjournal2.ui
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -70,9 +77,9 @@ fun JournalApp(vm: JournalViewModel) {
     val p = LocalPaper.current
     BoxWithConstraints(Modifier.fillMaxSize().background(p.bar)) {
         if (maxWidth >= 600.dp) {
-            Row(Modifier.fillMaxSize()) {
-                Rail(current, go)
-                DotGrid(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().navigationBarsPadding()) {
+            Column(Modifier.fillMaxSize()) {
+                TopBar(current, go)
+                DotGrid(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding()) {
                     Screens(nav, vm, go)
                 }
             }
@@ -89,32 +96,42 @@ fun JournalApp(vm: JournalViewModel) {
     }
 }
 
+/** Tablet header: a starry sky with the title and moon, then the tabs like notebook tabs along its bottom edge. */
 @Composable
-private fun Rail(current: Tab, go: (Tab) -> Unit) {
+private fun TopBar(current: Tab, go: (Tab) -> Unit) {
     val p = LocalPaper.current
-    NavigationRail(
-        Modifier.fillMaxHeight().width(104.dp).starField(p.bar, p.star, seed = 11, clearTop = 150.dp, clearBottom = 600.dp).statusBarsPadding().navigationBarsPadding(),
-        containerColor = Color.Transparent,
-        header = {
-            Box(Modifier.padding(top = 12.dp, bottom = 24.dp)) {
-                Text(
-                    "My\nJournal", Modifier.padding(top = 10.dp),
-                    style = Hand.title.copy(fontSize = 34.sp, lineHeight = 32.sp), color = Color.White, textAlign = TextAlign.Center,
-                )
-                Moon(p.bar, p.star, Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-8).dp), size = 22.dp)
-            }
-        },
-    ) {
-        Spacer(Modifier.height(8.dp))
-        Tab.entries.forEach { t ->
-            NavigationRailItem(
-                selected = t == current, onClick = { go(t) },
-                icon = { Icon(t.icon, null) },
-                label = { Text(t.label, fontWeight = FontWeight.Bold, fontSize = 14.sp) },
-                colors = itemColors(),
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
+    Column(Modifier.fillMaxWidth().starField(p.bar, p.star, seed = 11, quiet = false, figuresFrom = 0.4f, figureSpan = 46.dp, clearFromBottom = 60.dp)) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 32.dp, end = 32.dp, top = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("My Journal", style = Hand.title.copy(fontSize = 46.sp, lineHeight = 48.sp), color = Color.White)
+            Moon(p.bar, p.star, Modifier.padding(start = 10.dp, bottom = 14.dp))
         }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Tab.entries.forEach { t -> NotebookTab(t, t == current) { go(t) } }
+        }
+    }
+}
+
+@Composable
+private fun NotebookTab(t: Tab, selected: Boolean, onClick: () -> Unit) {
+    val p = LocalPaper.current
+    val shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
+    Row(
+        Modifier.heightIn(min = 52.dp).clip(shape)
+            .background(if (selected) p.bg else Color.Transparent)
+            .drawBehind { if (selected) drawRect(p.coral, size = androidx.compose.ui.geometry.Size(size.width, 3.dp.toPx())) }
+            .selectable(selected, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(t.icon, null, Modifier.size(20.dp), tint = if (selected) p.accentText else p.barText)
+        Text(t.label, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (selected) p.ink else p.barText)
     }
 }
 
@@ -134,15 +151,6 @@ private fun BottomBar(current: Tab, go: (Tab) -> Unit) {
             )
         }
     }
-}
-
-@Composable
-private fun itemColors(): NavigationRailItemColors {
-    val p = LocalPaper.current
-    return NavigationRailItemDefaults.colors(
-        selectedIconColor = p.onAccent, selectedTextColor = Color.White, indicatorColor = p.coral,
-        unselectedIconColor = p.barText, unselectedTextColor = p.barText,
-    )
 }
 
 @Composable

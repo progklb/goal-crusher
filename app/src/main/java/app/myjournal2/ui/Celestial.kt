@@ -61,12 +61,18 @@ fun Modifier.starField(
     clearBottom: Dp = 0.dp,
     edge: Dp = 14.dp,
     quiet: Boolean = false,
+    /** Where constellations may start, as a fraction of the width (keeps them off a title on the left). */
+    figuresFrom: Float = 0f,
+    figureSpan: Dp = 70.dp,
+    /** Keep this much of the bottom free of stars (e.g. under a row of tabs). */
+    clearFromBottom: Dp = 0.dp,
 ): Modifier = drawWithCache {
     val rnd = Random(seed)
     val unit = 26.dp.toPx()
-    val top = clearTop.toPx()
-    val bottom = clearBottom.toPx()
-    val strip = edge.toPx()
+    val fromBottom = clearFromBottom.toPx()
+    val top = if (fromBottom > 0f) size.height - fromBottom else clearTop.toPx()
+    val bottom = if (fromBottom > 0f) size.height else clearBottom.toPx()
+    val strip = if (fromBottom > 0f) -1f else edge.toPx()
     fun clear(o: Offset, pad: Float = 0f) =
         o.y + pad > top && o.y - pad < bottom && o.x - pad > strip && o.x + pad < size.width - strip
     val n = ((size.width * size.height) / (unit * unit) * (if (quiet) 0.25f else 0.45f)).toInt().coerceAtLeast(12)
@@ -81,17 +87,21 @@ fun Modifier.starField(
         )
     }.filterNot { clear(it.at, it.r) }
     // Faint constellations: a short chain of stars joined by hairlines, kept out of the clear band.
-    val span = 70.dp.toPx()
-    val room = if (bottom > 0f && size.height - bottom > span * 1.2f) bottom..size.height - span * 0.2f else 0f..size.height
-    val figures = if (quiet) emptyList() else List(if (bottom > 0f) 1 else 2) {
+    val span = figureSpan.toPx()
+    val room = when {
+        fromBottom > 0f -> 0f..(top - 4f).coerceAtLeast(1f)
+        bottom > 0f && size.height - bottom > span * 1.2f -> bottom..size.height - span * 0.2f
+        else -> 0f..size.height
+    }
+    val figures = if (quiet) emptyList() else List(if (bottom > 0f && fromBottom == 0f) 1 else 2) {
         var at = Offset(
-            strip + rnd.nextFloat() * (size.width - span - strip).coerceAtLeast(1f),
+            maxOf(strip, size.width * figuresFrom) + rnd.nextFloat() * (size.width - span - maxOf(strip, size.width * figuresFrom)).coerceAtLeast(1f),
             room.start + span * 0.3f + rnd.nextFloat() * (room.endInclusive - room.start - span).coerceAtLeast(1f),
         )
         List(5) { i ->
             if (i > 0) at = Offset(
                 (at.x + span * (0.12f + rnd.nextFloat() * 0.25f)).coerceAtMost(size.width - 4f),
-                (at.y + span * (0.1f + rnd.nextFloat() * 0.35f)).coerceAtMost(size.height - 4f),
+                (at.y + span * (if (size.width > size.height) rnd.nextFloat() - 0.5f else 0.1f + rnd.nextFloat() * 0.35f)).coerceIn(4f, maxOf(4f, room.endInclusive)),
             )
             at
         }

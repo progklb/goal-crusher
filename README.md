@@ -13,7 +13,7 @@ device (Room database); no account, no internet permission.
 | **Lists** | Named checklists, with quick-start ideas (Books to read, Gift ideas…). |
 | **Year** | Twelve mini calendars: rose gold = journaled, soft pink = logged something. Tap a day to open it. |
 
-Tablets get a navigation rail and two-pane layouts; phones get a bottom bar. Light and dark themes follow
+Tablets get the tabs across a starry top bar and two-pane layouts; phones get a bottom bar. Light and dark themes follow
 the system setting.
 
 ![Today on a tablet](docs/screenshots/tablet-today.png)

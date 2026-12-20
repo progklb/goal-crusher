@@ -1,7 +1,7 @@
-# My Journal 2
+# Goal Crusher
 
 A bullet-journal style planner and journal for Android, inspired by JashiiCorrin's journalling systems.
-Native Kotlin + Jetpack Compose port of the *My Journal* web prototype. Everything is stored on the
+Native Kotlin + Jetpack Compose app, which began as a port of the *My Journal* web prototype (hence the repo name). Everything is stored on the
 device (Room database); no account, no internet permission. The only permission it asks for is notifications, when you seal a letter, and it works without it.
 
 | Tab | What it does |
@@ -42,8 +42,9 @@ Debug builds can pretend it's another day, to test sealed letters and year ends 
 adb -s emulator-5560 shell am start -S -n app.myjournal2/.MainActivity --es today 2027-12-31
 ```
 
-The app id is `app.myjournal2`, so it installs beside the first My Journal app (`app.myjournal`) without
-touching its data.
+The app id is still `app.myjournal2` (from before it was called Goal Crusher): keeping it means the renamed app
+updates in place with all its data. It also installs beside the first My Journal app (`app.myjournal`) without
+touching that one's data.
 
 ## Code map
 

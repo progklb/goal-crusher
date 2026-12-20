@@ -43,6 +43,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.myjournal2.JournalViewModel
+import app.myjournal2.R
+import androidx.compose.ui.res.stringResource
 import app.myjournal2.ListPage
 import app.myjournal2.YearPage
 import java.time.LocalDate
@@ -95,7 +97,7 @@ fun JournalApp(vm: JournalViewModel, openLetters: Int = 0) {
         } else {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().starField(p.bar, p.star, seed = 3).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("My Journal", style = Hand.title.copy(fontSize = 40.sp, lineHeight = 42.sp), color = Color.White)
+                    Text(stringResource(R.string.app_name), style = Hand.title.copy(fontSize = 40.sp, lineHeight = 42.sp), color = Color.White)
                     Moon(p.bar, p.star, Modifier.padding(start = 8.dp, bottom = 10.dp))
                 }
                 DotGrid(Modifier.weight(1f).fillMaxWidth()) { Screens(nav, vm, go) }
@@ -114,7 +116,7 @@ private fun TopBar(current: Tab, go: (Tab) -> Unit) {
             Modifier.fillMaxWidth().statusBarsPadding().padding(start = 32.dp, end = 32.dp, top = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("My Journal", style = Hand.title.copy(fontSize = 46.sp, lineHeight = 48.sp), color = Color.White)
+            Text(stringResource(R.string.app_name), style = Hand.title.copy(fontSize = 46.sp, lineHeight = 48.sp), color = Color.White)
             Moon(p.bar, p.star, Modifier.padding(start = 10.dp, bottom = 14.dp))
         }
         Row(

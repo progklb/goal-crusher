@@ -59,7 +59,7 @@ object LetterReminder {
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_moon)
             .setContentTitle("Your letter from $year is ready to open")
-            .setContentText("Past you left you something. Open My Journal to read it.")
+            .setContentText("Past you left you something. Open Goal Crusher to read it.")
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

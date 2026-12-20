@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Coral notebook with dot-grid page and a tick. 108dp canvas, art inside the 66dp safe zone. -->
+<!-- Rose-gold notebook with dot-grid page and a tick. 108dp canvas, art inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FF6B57" android:pathData="M36,30h34a4,4 0,0 1,4 4v40a4,4 0,0 1,-4 4h-34z" />
-    <path android:fillColor="#F8DCD6" android:pathData="M42,34h26a2,2 0,0 1,2 2v34a2,2 0,0 1,-2 2h-26z" />
-    <path android:fillColor="#3B2346" android:pathData="M36,30h5v48h-5z" />
-    <path android:fillColor="#C9A9B8" android:pathData="M48,40m-1.2,0a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0M55,40m-1.2,0a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0M62,40m-1.2,0a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0" />
-    <path android:strokeColor="#3B2346" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+    <path android:fillColor="#D98E8E" android:pathData="M36,30h34a4,4 0,0 1,4 4v40a4,4 0,0 1,-4 4h-34z" />
+    <path android:fillColor="#F1E4E4" android:pathData="M42,34h26a2,2 0,0 1,2 2v34a2,2 0,0 1,-2 2h-26z" />
+    <path android:fillColor="#2B2D38" android:pathData="M36,30h5v48h-5z" />
+    <path android:fillColor="#A9B0BE" android:pathData="M48,40m-1.2,0a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0M55,40m-1.2,0a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0M62,40m-1.2,0a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0" />
+    <path android:strokeColor="#2B2D38" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
         android:fillColor="#00000000" android:pathData="M48,56l5,5l10,-11" />
 </vector>

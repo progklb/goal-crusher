@@ -33,7 +33,7 @@ fun JCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Composab
     val p = LocalPaper.current
     Column(
         modifier
-            .celestialBorder(p.edge, p.bg)
+            .celestialBorder(p.edge, p.bg, p.coral)
             .clip(RoundedCornerShape(16.dp))
             .background(p.card)
             .padding(padding),
@@ -58,10 +58,11 @@ fun FieldLabel(text: String) {
 
 @Composable
 fun CoralButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val p = LocalPaper.current
     Button(
         onClick, modifier.heightIn(min = 44.dp), enabled = enabled,
         shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = Color.White),
+        colors = ButtonDefaults.buttonColors(containerColor = p.coral, contentColor = p.onAccent),
     ) { Text(text, fontWeight = FontWeight.Bold) }
 }
 
@@ -83,7 +84,7 @@ fun GhostButton(
         contentPadding = PaddingValues(horizontal = 14.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (selected) p.chip else p.card,
-            contentColor = if (selected) Color.White else p.ink,
+            contentColor = if (selected) p.onChip else p.ink,
         ),
     ) { Text(text, fontWeight = FontWeight.Bold, fontSize = if (text.length <= 1) 22.sp else 15.sp) }
 }
@@ -131,7 +132,7 @@ fun JTextField(
         keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = p.card, unfocusedContainerColor = p.card,
-            unfocusedBorderColor = p.line, focusedBorderColor = Coral, cursorColor = Coral,
+            unfocusedBorderColor = p.line, focusedBorderColor = p.coral, cursorColor = p.ink,
         ),
     )
 }
@@ -158,7 +159,7 @@ fun RemoveButton(description: String, confirm: Boolean = false, onRemove: () -> 
         modifier = Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp).semantics { contentDescription = if (asking) "Tap again to delete" else description },
         contentPadding = PaddingValues(horizontal = 8.dp),
     ) {
-        if (asking) Text("Delete?", color = Coral, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        if (asking) Text("Delete?", color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         else Text("×", color = p.soft, fontSize = 22.sp)
     }
 }
@@ -172,7 +173,7 @@ fun CheckRow(item: Check, onToggle: (Boolean) -> Unit, onRemove: () -> Unit, rem
             .heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(item.done, onToggle, colors = CheckboxDefaults.colors(checkedColor = Coral, uncheckedColor = p.soft))
+        Checkbox(item.done, onToggle, colors = CheckboxDefaults.colors(checkedColor = p.accentText, checkmarkColor = p.bg, uncheckedColor = p.soft))
         Text(
             item.text, Modifier.weight(1f),
             color = if (item.done) p.soft else p.ink,
@@ -188,13 +189,13 @@ fun Pill(text: String, selected: Boolean, dashed: Boolean = false, onClick: () -
     val p = LocalPaper.current
     Box(
         Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp))
-            .background(if (selected) Coral else p.card)
-            .border(1.5.dp, if (selected) Coral else p.line, RoundedCornerShape(10.dp))
+            .background(if (selected) p.coral else p.card)
+            .border(1.5.dp, if (selected) p.coral else p.line, RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (selected) Color.White else if (dashed) p.soft else p.ink, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+        Text(text, color = if (selected) p.onAccent else if (dashed) p.soft else p.ink, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
     }
 }
 
@@ -203,7 +204,7 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val p = LocalPaper.current
     val animated by androidx.compose.animation.core.animateFloatAsState(fraction, label = "progress")
     Box(modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp)).background(p.pink)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(animated).background(Coral))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(animated).background(p.coral))
     }
 }
 

@@ -138,7 +138,7 @@ private fun JournalPane(vm: JournalViewModel, data: JournalData, day: String, da
         }
         FieldLabel("One thing I'm grateful for")
         JTextField(grateful.text, grateful.onChange, Modifier.fillMaxWidth())
-        Text(Content.promptFor(dayOfMonth), Modifier.padding(top = 14.dp, bottom = 6.dp), style = Hand.prompt, color = Coral)
+        Text(Content.promptFor(dayOfMonth), Modifier.padding(top = 14.dp, bottom = 6.dp), style = Hand.prompt, color = p.accentText)
         JTextField(body.text, body.onChange, Modifier.fillMaxWidth(), placeholder = "Write as much or as little as you like…", singleLine = false, minLines = 9)
         Text(listOf(grateful.status, body.status).firstOrNull { it.isNotEmpty() } ?: "", Modifier.heightIn(min = 20.dp).padding(top = 4.dp), color = p.soft, fontSize = 14.sp)
     }

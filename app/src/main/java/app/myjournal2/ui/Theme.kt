@@ -27,40 +27,53 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.myjournal2.R
 
-/** The journal's own palette, on top of Material's. */
+/** The journal's own palette, on top of Material's. Currently "Lunar Silver": moonstone grey, silver and rose gold. */
 @Immutable
 data class Paper(
     val bg: Color,
     val dot: Color,
     val ink: Color,
     val soft: Color,
-    val plum: Color,
+    /** Outline for today's cell in the habit grid and year calendar. */
+    val today: Color,
+    /** The night-sky bars (side rail, phone header and tab bar). */
     val bar: Color,
+    /** Soft fill: "logged something", progress track, banners. */
     val pink: Color,
+    /** Rose-gold accent and the text that sits on it. */
     val coral: Color,
+    val onAccent: Color,
+    /** Deeper rose for accent-coloured text and outlines on the paper (meets 4.5:1). */
+    val accentText: Color,
     val card: Color,
     val line: Color,
     val barText: Color,
-    val barSoft: Color,
-    /** Selected toggle fill: plum, lifted in dark mode so it stands out from the page. */
+    /** Selected toggle fill and its text. */
     val chip: Color,
-    /** Starlight gold for card edges and the moon divider. */
+    val onChip: Color,
+    /** Silver card edges and the small bottom-left sparkle. */
     val edge: Color,
+    /** Moon phases under page titles. */
     val moon: Color,
+    /** Stars, moon and constellations on the bars. */
+    val star: Color,
 )
 
-val Coral = Color(0xFFFF6B57)
-val Plum = Color(0xFF3B2346)
+private val Sky = Color(0xFF2B2D38)
+private val RoseGold = Color(0xFFD98E8E)
+val Starlight = Color(0xFFC9CED8)
 
 private val LightPaper = Paper(
-    bg = Color(0xFFFFFDFB), dot = Color(0xFFE6DBE3), ink = Color(0xFF2A1D30), soft = Color(0xFF6F5F74),
-    plum = Plum, bar = Plum, pink = Color(0xFFF8DCD6), coral = Coral, card = Color(0xD9FFFFFF),
-    line = Color(0xFFE8DDE5), barText = Color(0xFFE9DCEF), barSoft = Color(0xFFF8C9C1), chip = Plum, edge = Color(0xFFE4CC97), moon = Color(0xFFD9A93F),
+    bg = Color(0xFFFCFCFD), dot = Color(0xFFE3E4E9), ink = Color(0xFF22242C), soft = Color(0xFF5E6270),
+    today = Sky, bar = Sky, pink = Color(0xFFF1E4E4), coral = RoseGold, onAccent = Color(0xFF22242C), accentText = Color(0xFFA85C5C),
+    card = Color(0xD9FFFFFF), line = Color(0xFFE3E4E9), barText = Color(0xFFDADDE4),
+    chip = RoseGold, onChip = Color(0xFF22242C), edge = Color(0xFFA9B0BE), moon = Color(0xFF9AA1AF), star = Starlight,
 )
 private val DarkPaper = Paper(
-    bg = Color(0xFF17111F), dot = Color(0xFF2E2440), ink = Color(0xFFF3EAF2), soft = Color(0xFFBBA9BF),
-    plum = Plum, bar = Color(0xFF2A1832), pink = Color(0xFF4A2B3D), coral = Coral, card = Color(0xD9251A2B),
-    line = Color(0xFF3D2E44), barText = Color(0xFFE9DCEF), barSoft = Color(0xFFF8C9C1), chip = Color(0xFF6E4483), edge = Color(0xFF6E5A3F), moon = Gold,
+    bg = Color(0xFF16171D), dot = Color(0x1AFFFFFF), ink = Color(0xFFECEDF1), soft = Color(0xFFA3A8B5),
+    today = Starlight, bar = Color(0xFF1F2029), pink = Color(0xFF2A2B33), coral = Color(0xFFE0A3A3), onAccent = Color(0xFF16171D), accentText = Color(0xFFE0A3A3),
+    card = Color(0xD91D1E26), line = Color(0xFF30323C), barText = Color(0xFFDADDE4),
+    chip = Color(0xFFE0A3A3), onChip = Color(0xFF16171D), edge = Starlight, moon = Starlight, star = Starlight,
 )
 
 val LocalPaper = staticCompositionLocalOf { LightPaper }
@@ -87,7 +100,7 @@ fun JournalTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val p = if (dark) DarkPaper else LightPaper
     val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
-        primary = p.coral, onPrimary = Color.White, secondary = p.plum, onSecondary = Color.White,
+        primary = p.coral, onPrimary = p.onAccent, secondary = p.bar, onSecondary = Color.White,
         background = p.bg, onBackground = p.ink, surface = p.bg, onSurface = p.ink,
         onSurfaceVariant = p.soft, outline = p.line, outlineVariant = p.line,
         primaryContainer = p.pink, onPrimaryContainer = p.ink,

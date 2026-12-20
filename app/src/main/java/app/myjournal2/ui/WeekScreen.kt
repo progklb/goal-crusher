@@ -68,7 +68,7 @@ private fun DayCard(data: JournalData, d: LocalDate, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     Column(
         Modifier.fillMaxWidth().heightIn(min = 120.dp)
-            .then(if (d == Dates.today()) Modifier.celestialBorder(Coral, p.bg, radius = 14.dp, accent = Gold) else Modifier.border(1.5.dp, p.edge, shape))
+            .then(if (d == Dates.today()) Modifier.celestialBorder(p.coral, p.bg, p.coral, star = p.edge, radius = 14.dp) else Modifier.border(1.5.dp, p.edge, shape))
             .clip(shape).background(p.card)
             .clickable(onClick = onClick).padding(10.dp),
     ) {

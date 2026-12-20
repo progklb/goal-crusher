@@ -33,7 +33,7 @@ fun YearScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor, openDay:
     Page { _ ->
         PeriodBar("${cursor.year} at a glance", "Previous year", "Next year", { vm.moveYear(-1) }, { vm.moveYear(1) })
         FlowRow(Modifier.padding(top = 0.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Legend(Coral, "Journaled"); Legend(p.pink, "Logged something")
+            Legend(p.coral, "Journaled"); Legend(p.pink, "Logged something")
             Hint("Tap a day to open it")
         }
         CardGrid(12, minWidth = 220.dp) { i ->
@@ -78,12 +78,12 @@ private fun MonthGrid(m: YearMonth, logged: Set<String>, journaled: Set<String>,
                         val shape = RoundedCornerShape(6.dp)
                         Box(
                             Modifier.weight(1f).height(30.dp).clip(shape)
-                                .background(if (j) Coral else if (l) p.pink else p.card)
-                                .border(if (d == today) 2.dp else 1.dp, if (d == today) p.plum else if (j) Coral else p.line, shape)
+                                .background(if (j) p.coral else if (l) p.pink else p.card)
+                                .border(if (d == today) 2.dp else 1.dp, if (d == today) p.today else if (j) p.accentText else p.line, shape)
                                 .clickable { openDay(d) }
                                 .semantics { contentDescription = Dates.nice(d) },
                             contentAlignment = Alignment.Center,
-                        ) { Text("${d.dayOfMonth}", fontSize = 12.sp, color = if (j) Color.White else p.ink) }
+                        ) { Text("${d.dayOfMonth}", fontSize = 12.sp, color = if (j) p.onAccent else p.ink) }
                     }
                 }
             }

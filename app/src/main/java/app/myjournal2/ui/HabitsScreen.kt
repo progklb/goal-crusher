@@ -71,8 +71,8 @@ fun HabitsScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor) {
                                         val shape = RoundedCornerShape(6.dp)
                                         Box(
                                             Modifier.padding(1.dp).size(cell, cell).clip(shape)
-                                                .background(if (on) Coral else p.card)
-                                                .border(if (d == today) 2.dp else 1.dp, if (d == today) p.plum else if (on) Coral else p.line, shape)
+                                                .background(if (on) p.coral else p.card)
+                                                .border(if (d == today) 2.dp else 1.dp, if (d == today) p.today else if (on) p.accentText else p.line, shape)
                                                 .clickable(role = Role.Checkbox) { vm.toggleHabit(h, k) }
                                                 .semantics { contentDescription = "${h.name} on ${Dates.nice(d)}"; stateDescription = if (on) "Done" else "Not done" },
                                         )

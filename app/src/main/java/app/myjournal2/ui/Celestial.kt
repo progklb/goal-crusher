@@ -17,8 +17,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.random.Random
 
-/** Soft starlight gold, used beside coral for the celestial touches. */
-val Gold = Color(0xFFF2C46D)
 
 /** A four-point sparkle centred on [c] with arm length [r]. */
 fun DrawScope.sparkle(c: Offset, r: Float, color: Color, halo: Color? = null) {
@@ -42,10 +40,10 @@ fun DrawScope.crescent(c: Offset, r: Float, color: Color, sky: Color) {
 }
 
 @Composable
-fun Moon(sky: Color, modifier: Modifier = Modifier, size: Dp = 26.dp) {
+fun Moon(sky: Color, star: Color, modifier: Modifier = Modifier, size: Dp = 26.dp) {
     Canvas(modifier.size(size)) {
-        crescent(center, this.size.minDimension * 0.42f, Gold, sky)
-        sparkle(Offset(this.size.width * 0.86f, this.size.height * 0.18f), this.size.minDimension * 0.14f, Gold)
+        crescent(center, this.size.minDimension * 0.42f, star, sky)
+        sparkle(Offset(this.size.width * 0.86f, this.size.height * 0.18f), this.size.minDimension * 0.14f, Color.White)
     }
 }
 
@@ -57,6 +55,7 @@ fun Moon(sky: Color, modifier: Modifier = Modifier, size: Dp = 26.dp) {
  */
 fun Modifier.starField(
     sky: Color,
+    star: Color,
     seed: Int = 7,
     clearTop: Dp = 0.dp,
     clearBottom: Dp = 0.dp,
@@ -77,7 +76,7 @@ fun Modifier.starField(
         Star(
             Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height),
             if (spark) (3 + rnd.nextFloat() * 3).dp.toPx() else (0.5f + rnd.nextFloat() * 1.1f).dp.toPx(),
-            (if (rnd.nextInt(3) == 0) Gold else Color.White).copy(alpha = (if (quiet) 0.15f else 0.25f) + rnd.nextFloat() * 0.5f),
+            (if (rnd.nextInt(3) == 0) star else Color.White).copy(alpha = (if (quiet) 0.15f else 0.25f) + rnd.nextFloat() * 0.5f),
             spark,
         )
     }.filterNot { clear(it.at, it.r) }
@@ -103,8 +102,8 @@ fun Modifier.starField(
         drawRect(sky)
         stars.forEach { s -> if (s.spark) sparkle(s.at, s.r, s.color) else drawCircle(s.color, s.r, s.at) }
         figures.forEach { pts ->
-            pts.zipWithNext { a, b -> drawLine(Gold.copy(alpha = 0.3f), a, b, hair) }
-            pts.forEachIndexed { i, pt -> drawCircle(Gold.copy(alpha = if (i == 2) 0.95f else 0.7f), if (i == 2) node * 1.4f else node, pt) }
+            pts.zipWithNext { a, b -> drawLine(star.copy(alpha = 0.3f), a, b, hair) }
+            pts.forEachIndexed { i, pt -> drawCircle(star.copy(alpha = if (i == 2) 0.95f else 0.7f), if (i == 2) node * 1.4f else node, pt) }
         }
     }
 }
@@ -139,7 +138,7 @@ fun MoonPhases(page: Color, lit: Color, modifier: Modifier = Modifier, count: In
  * The card edge: a rounded line with sparkles sitting on the top-right and bottom-left corners,
  * and a little trail of star dots running off them like a constellation.
  */
-fun Modifier.celestialBorder(line: Color, page: Color, radius: Dp = 16.dp, width: Dp = 1.5.dp, accent: Color = Coral): Modifier =
+fun Modifier.celestialBorder(line: Color, page: Color, accent: Color, star: Color = line, radius: Dp = 16.dp, width: Dp = 1.5.dp): Modifier =
     drawWithCache {
         val rad = radius.toPx()
         val w = width.toPx()
@@ -154,13 +153,13 @@ fun Modifier.celestialBorder(line: Color, page: Color, radius: Dp = 16.dp, width
             drawRoundRect(line, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(rad), style = Stroke(w))
             // top right: a bright sparkle, a smaller gold one and a trail of dots along the top edge
             sparkle(tr, big, accent, halo = page)
-            sparkle(Offset(tr.x - big * 2.1f, tr.y - big * 0.55f), small, Gold, halo = page)
+            sparkle(Offset(tr.x - big * 2.1f, tr.y - big * 0.55f), small, star, halo = page)
             listOf(3.4f, 4.4f, 5.1f).forEachIndexed { i, f ->
                 drawCircle(page, dot * 1.9f, Offset(tr.x - big * f, 0f + w / 2))
-                drawCircle(if (i == 1) Gold else line, dot, Offset(tr.x - big * f, 0f + w / 2))
+                drawCircle(if (i == 1) star else line, dot, Offset(tr.x - big * f, 0f + w / 2))
             }
             // bottom left: a gold sparkle and two dots up the side
-            sparkle(bl, mid, Gold, halo = page)
+            sparkle(bl, mid, star, halo = page)
             listOf(2.4f, 3.3f).forEach { f ->
                 drawCircle(page, dot * 1.9f, Offset(w / 2, bl.y - mid * f))
                 drawCircle(line, dot, Offset(w / 2, bl.y - mid * f))

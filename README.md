@@ -11,7 +11,7 @@ device (Room database); no account, no internet permission.
 | **Goals** | Goals per quarter with a reason, action steps and a progress bar. |
 | **Habits** | Monthly grid; tap a day to tick it. Count per habit for the month. |
 | **Lists** | Named checklists, with quick-start ideas (Books to read, Gift ideas…). |
-| **Year** | Twelve mini calendars: coral = journaled, pink = logged something. Tap a day to open it. |
+| **Year** | Twelve mini calendars: rose gold = journaled, soft pink = logged something. Tap a day to open it. |
 
 Tablets get a navigation rail and two-pane layouts; phones get a bottom bar. Light and dark themes follow
 the system setting.
@@ -39,6 +39,6 @@ touching its data.
 
 - `data/` – Room entities, DAO, database, date helpers, fixed text (prompts, moods, reset steps).
 - `JournalViewModel.kt` – one snapshot of all data plus the current day/quarter/month/year.
-- `ui/` – theme (dot-grid paper, plum and coral, Caveat and Nunito), shared components and one file per tab.
+- `ui/` – theme (dot-grid paper, Lunar Silver palette of moonstone grey, silver and rose gold, Caveat and Nunito), celestial touches in `Celestial.kt`, shared components and one file per tab.
 
 Fonts: Caveat and Nunito, SIL Open Font License (see `licenses/`), bundled as static weights.

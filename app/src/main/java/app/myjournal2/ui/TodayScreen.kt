@@ -47,6 +47,7 @@ fun TodayScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor) {
         PeriodBar(
             Dates.nice(cursor.day), "Previous day", "Next day", { vm.moveDay(-1) }, { vm.moveDay(1) },
             extra = if (isToday) null else ({ GhostButton("Today", onClick = vm::goToday) }),
+            badge = data.calendar.spot(cursor.day).label,
         )
         if (isToday && open.isNotEmpty()) {
             Row(

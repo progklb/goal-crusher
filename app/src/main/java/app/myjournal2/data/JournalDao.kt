@@ -16,6 +16,8 @@ interface JournalDao {
     @Query("SELECT * FROM lists ORDER BY created") fun lists(): Flow<List<JournalList>>
     @Query("SELECT * FROM resets") fun resets(): Flow<List<WeekReset>>
     @Query("SELECT * FROM meta") fun meta(): Flow<List<Meta>>
+    @Query("SELECT * FROM quarter_plans") fun quarterPlans(): Flow<List<QuarterPlan>>
+    @Query("SELECT * FROM cycle_plans") fun cyclePlans(): Flow<List<CyclePlan>>
 
     @Upsert suspend fun upsert(vararg item: LogItem)
     @Upsert suspend fun upsert(item: Entry)
@@ -24,14 +26,20 @@ interface JournalDao {
     @Upsert suspend fun upsert(item: JournalList)
     @Upsert suspend fun upsert(item: WeekReset)
     @Upsert suspend fun upsert(item: Meta)
+    @Upsert suspend fun upsert(item: QuarterPlan)
+    @Upsert suspend fun upsert(item: CyclePlan)
 
     @Delete suspend fun delete(item: LogItem)
     @Delete suspend fun delete(item: Goal)
     @Delete suspend fun delete(item: Habit)
     @Delete suspend fun delete(item: JournalList)
+    @Query("DELETE FROM meta WHERE `key` = :key") suspend fun deleteMeta(key: String)
 
     @Query("SELECT * FROM entries WHERE date = :date") suspend fun entry(date: String): Entry?
     @Query("SELECT * FROM resets WHERE week = :week") suspend fun reset(week: String): WeekReset?
+    @Query("SELECT * FROM quarter_plans WHERE quarter = :quarter") suspend fun quarterPlan(quarter: String): QuarterPlan?
+    @Query("SELECT * FROM cycle_plans WHERE `key` = :key") suspend fun cyclePlan(key: String): CyclePlan?
+    @Query("SELECT * FROM goals WHERE id = :id") suspend fun goal(id: String): Goal?
     @Query("SELECT * FROM logs WHERE type = 'task' AND status = 'open' AND date < :before")
     suspend fun openTasksBefore(before: String): List<LogItem>
 

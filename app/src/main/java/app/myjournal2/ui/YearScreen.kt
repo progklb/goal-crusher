@@ -40,7 +40,7 @@ fun YearScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor, openDay:
             val m = YearMonth.of(cursor.year, i + 1)
             JCard(Modifier.fillMaxWidth(), padding = 14.dp) {
                 Heading(Dates.monthName(i + 1), Modifier.padding(bottom = 4.dp), style = Hand.h3.copy(fontSize = 26.sp))
-                MonthGrid(m, logged, journaled, openDay)
+                MonthGrid(m, logged, journaled, data.calendar.weekStart, openDay)
             }
         }
     }
@@ -56,13 +56,13 @@ private fun Legend(color: Color, label: String) {
 }
 
 @Composable
-private fun MonthGrid(m: YearMonth, logged: Set<String>, journaled: Set<String>, openDay: (LocalDate) -> Unit) {
+private fun MonthGrid(m: YearMonth, logged: Set<String>, journaled: Set<String>, weekStart: java.time.DayOfWeek, openDay: (LocalDate) -> Unit) {
     val p = LocalPaper.current
     val today = Dates.today()
-    val cells: List<LocalDate?> = List(Dates.leadingBlanks(m)) { null } + Dates.daysIn(m)
+    val cells: List<LocalDate?> = List(Dates.leadingBlanks(m, weekStart)) { null } + Dates.daysIn(m)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            listOf("M", "T", "W", "T", "F", "S", "S").forEach {
+            (0L..6L).map { weekStart.plus(it).getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()) }.forEach {
                 Text(it, Modifier.weight(1f), fontSize = 12.sp, color = p.soft, textAlign = TextAlign.Center)
             }
         }

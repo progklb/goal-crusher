@@ -1,5 +1,6 @@
 package app.myjournal2.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -51,6 +52,8 @@ data class Goal(
     val why: String = "",
     val steps: List<Check> = emptyList(),
     val created: Long,
+    /** The planned outcome for each of the quarter's three cycles. */
+    @ColumnInfo(defaultValue = "[\"\",\"\",\"\"]") val outcomes: List<String> = listOf("", "", ""),
 )
 
 @Entity(tableName = "habits")
@@ -82,4 +85,35 @@ data class WeekReset(
 data class Meta(
     @PrimaryKey val key: String,
     val value: String,
+)
+
+/**
+ * A quarter's plan, keyed by cycle quarter ("2027-Q1"): the seasonal look back at the quarter before,
+ * an intention, a 1–10 check-in per life area and key dates. The focuses themselves are [Goal]s.
+ */
+@Entity(tableName = "quarter_plans")
+data class QuarterPlan(
+    @PrimaryKey val quarter: String,
+    val wentWell: String = "",
+    val hard: String = "",
+    val learned: String = "",
+    val moreLess: String = "",
+    val letGo: String = "",
+    val word: String = "",
+    val areas: Map<String, Int> = emptyMap(),
+    val dates: List<Check> = emptyList(),
+)
+
+/**
+ * One 4-week cycle, keyed "2027-Q1-C2". [checkpoints]: goal id → four weekly checkpoints (week 1–4,
+ * text may be blank). Plus the cycle's priorities and its end-of-cycle review.
+ */
+@Entity(tableName = "cycle_plans")
+data class CyclePlan(
+    @PrimaryKey val key: String,
+    val checkpoints: Map<String, List<Check>> = emptyMap(),
+    val priorities: List<Check> = emptyList(),
+    val wins: String = "",
+    val struggles: String = "",
+    val carry: String = "",
 )

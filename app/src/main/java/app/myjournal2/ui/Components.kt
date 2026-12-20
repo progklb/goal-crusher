@@ -90,6 +90,7 @@ fun GhostButton(
 }
 
 /** Prev / title / next, with an optional extra button (e.g. "Today"). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PeriodBar(
     title: String,
@@ -98,6 +99,8 @@ fun PeriodBar(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     extra: (@Composable () -> Unit)? = null,
+    /** A small tag beside the moon phases, e.g. where today sits in the cycle calendar. */
+    badge: String? = null,
 ) {
     Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -106,7 +109,11 @@ fun PeriodBar(
             extra?.invoke()
             GhostButton("›", description = nextLabel, onClick = onNext)
         }
-        PhaseDivider(Modifier.padding(start = 52.dp, top = 2.dp))
+        // Wraps under the moons when there's no room beside them (phones).
+        FlowRow(Modifier.padding(start = 52.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            PhaseDivider(Modifier.align(Alignment.CenterVertically))
+            if (badge != null) SpotChip(badge)
+        }
     }
 }
 

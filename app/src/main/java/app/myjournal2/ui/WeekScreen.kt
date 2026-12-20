@@ -20,12 +20,13 @@ import java.time.LocalDate
 
 @Composable
 fun WeekScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor, openDay: (LocalDate) -> Unit) {
-    val monday = Dates.monday(cursor.day)
+    val monday = Dates.weekStart(cursor.day, data.calendar.weekStart)
     val week = Dates.key(monday)
     val days = (0L..6L).map { monday.plusDays(it) }
     val reset = data.resets[week] ?: WeekReset(week)
     Page { wide ->
-        PeriodBar("Week of ${Dates.nice(monday)}", "Previous week", "Next week", { vm.moveDay(-7) }, { vm.moveDay(7) })
+        PeriodBar("Week of ${Dates.nice(monday)}", "Previous week", "Next week", { vm.moveDay(-7) }, { vm.moveDay(7) },
+            badge = data.calendar.spot(monday).label.substringBeforeLast(" · Week"))
         BoxWithConstraints {
             val cols = if (maxWidth >= 700.dp) 7 else 2
             CardGrid(days.size, minWidth = 0.dp, gap = 8.dp, columns = cols) { i -> DayCard(data, days[i]) { openDay(days[i]) } }
@@ -36,7 +37,7 @@ fun WeekScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor, openDay:
             left = {
                 JCard(Modifier.fillMaxWidth()) {
                     Heading("Weekly reset")
-                    Hint("A short checklist to clear the decks and start the week fresh. It resets every Monday.", Modifier.padding(top = 4.dp, bottom = 6.dp))
+                    Hint("A short checklist to clear the decks and start the week fresh. It resets every ${data.calendar.weekStart.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())}.", Modifier.padding(top = 4.dp, bottom = 6.dp))
                     data.resetSteps.forEachIndexed { i, step ->
                         CheckRow(Check(step, i in reset.done), { vm.tickReset(week, i, it) }, { vm.removeResetStep(i) }, "Remove step", confirmRemove = true)
                     }

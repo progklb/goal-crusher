@@ -43,7 +43,7 @@ import java.time.LocalDate
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Today("today", "Today", Icons.Filled.Edit),
     Week("week", "Week", Icons.Filled.DateRange),
-    Goals("goals", "Goals", Icons.Filled.Star),
+    Planning("planning", "Planning", Icons.Filled.Star),
     Habits("habits", "Habits", Icons.Filled.CheckCircle),
     Lists("lists", "Lists", Icons.AutoMirrored.Filled.List),
     Year("year", "Year", YearIcon),
@@ -168,7 +168,7 @@ private fun Screens(nav: NavHostController, vm: JournalViewModel, go: (Tab) -> U
     ) {
         composable(Tab.Today.route) { TodayScreen(vm, data, cursor) }
         composable(Tab.Week.route) { WeekScreen(vm, data, cursor, openDay) }
-        composable(Tab.Goals.route) { GoalsScreen(vm, data, cursor) }
+        composable(Tab.Planning.route) { PlanningScreen(vm, data, cursor) }
         composable(Tab.Habits.route) { HabitsScreen(vm, data, cursor) }
         composable(Tab.Lists.route) { ListsScreen(vm, data) }
         composable(Tab.Year.route) { YearScreen(vm, data, cursor, openDay) }

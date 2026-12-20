@@ -2,6 +2,7 @@ package app.myjournal2.data
 
 import androidx.room.TypeConverter
 import org.json.JSONArray
+import org.json.JSONObject
 
 class Converters {
     @TypeConverter
@@ -32,4 +33,25 @@ class Converters {
         val a = JSONArray(s)
         return (0 until a.length()).mapTo(mutableSetOf()) { a.getInt(it) }
     }
+
+    @TypeConverter
+    fun scoresToJson(m: Map<String, Int>): String = JSONObject(m as Map<*, *>).toString()
+
+    @TypeConverter
+    fun jsonToScores(s: String): Map<String, Int> = JSONObject(s).let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }
+
+    @TypeConverter
+    fun textListToJson(l: List<String>): String = JSONArray(l).toString()
+
+    @TypeConverter
+    fun jsonToTextList(s: String): List<String> = JSONArray(s).let { a -> List(a.length()) { a.getString(it) } }
+
+    @TypeConverter
+    fun checkMapToJson(m: Map<String, List<Check>>): String = JSONObject().apply {
+        m.forEach { (k, v) -> put(k, JSONArray(checksToJson(v))) }
+    }.toString()
+
+    @TypeConverter
+    fun jsonToCheckMap(s: String): Map<String, List<Check>> =
+        JSONObject(s).let { o -> o.keys().asSequence().associateWith { jsonToChecks(o.getJSONArray(it).toString()) } }
 }

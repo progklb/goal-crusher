@@ -25,5 +25,6 @@ object Content {
         "Books to read", "Unfinished projects", "Things that make me happy",
         "Gift ideas", "Places to visit", "Brain dump",
     )
+    val lifeAreas = listOf("Health", "Relationships", "Work", "Money", "Home", "Fun", "Growth", "Rest")
     fun promptFor(dayOfMonth: Int) = prompts[dayOfMonth % prompts.size]
 }

@@ -41,9 +41,10 @@ fun TwoPane(wide: Boolean, gap: Dp = 28.dp, leftWeight: Float = 1.1f, left: @Com
 
 /** A simple wrapping grid of cards: as many [minWidth] columns as fit. */
 @Composable
-fun CardGrid(count: Int, minWidth: Dp, gap: Dp = 18.dp, columns: Int? = null, item: @Composable (Int) -> Unit) {
+fun CardGrid(count: Int, minWidth: Dp, gap: Dp = 18.dp, columns: Int? = null, stretch: Boolean = false, item: @Composable (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cols = columns ?: ((maxWidth + gap) / (minWidth + gap)).toInt().coerceAtLeast(1)
+            .let { if (stretch) it.coerceAtMost(count.coerceAtLeast(1)) else it }
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             for (start in 0 until count step cols) {
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {

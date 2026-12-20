@@ -1,14 +1,16 @@
 package app.myjournal2.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [LogItem::class, Entry::class, Goal::class, Habit::class, JournalList::class, WeekReset::class, Meta::class],
-    version = 1,
+    entities = [LogItem::class, Entry::class, Goal::class, Habit::class, JournalList::class, WeekReset::class, Meta::class, QuarterPlan::class, CyclePlan::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class JournalDatabase : RoomDatabase() {

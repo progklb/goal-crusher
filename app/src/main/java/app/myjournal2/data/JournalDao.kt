@@ -18,6 +18,19 @@ interface JournalDao {
     @Query("SELECT * FROM meta") fun meta(): Flow<List<Meta>>
     @Query("SELECT * FROM quarter_plans") fun quarterPlans(): Flow<List<QuarterPlan>>
     @Query("SELECT * FROM cycle_plans") fun cyclePlans(): Flow<List<CyclePlan>>
+    @Query("SELECT * FROM then_again") fun thenAgain(): Flow<List<ThenAgain>>
+    @Query("SELECT * FROM letters ORDER BY created") fun letters(): Flow<List<Letter>>
+    @Query("SELECT * FROM side_quests ORDER BY year, slot") fun sideQuests(): Flow<List<SideQuest>>
+    @Query("SELECT * FROM then_again WHERE year = :year") suspend fun thenAgain(year: Int): ThenAgain?
+    @Query("SELECT * FROM letters WHERE id = :id") suspend fun letter(id: String): Letter?
+    @Query("SELECT * FROM letters WHERE sealedAt IS NOT NULL") suspend fun sealedLetters(): List<Letter>
+    @Query("SELECT * FROM side_quests WHERE year = :year ORDER BY slot") suspend fun sideQuests(year: Int): List<SideQuest>
+    @Query("SELECT * FROM side_quests WHERE id = :id") suspend fun sideQuest(id: String): SideQuest?
+    @Upsert suspend fun upsert(item: ThenAgain)
+    @Upsert suspend fun upsert(item: Letter)
+    @Upsert suspend fun upsert(item: SideQuest)
+    @Delete suspend fun delete(item: Letter)
+    @Delete suspend fun delete(item: SideQuest)
 
     @Upsert suspend fun upsert(vararg item: LogItem)
     @Upsert suspend fun upsert(item: Entry)
@@ -34,6 +47,7 @@ interface JournalDao {
     @Delete suspend fun delete(item: Habit)
     @Delete suspend fun delete(item: JournalList)
     @Query("DELETE FROM meta WHERE `key` = :key") suspend fun deleteMeta(key: String)
+    @Query("SELECT value FROM meta WHERE `key` = :key") suspend fun metaValue(key: String): String?
 
     @Query("SELECT * FROM entries WHERE date = :date") suspend fun entry(date: String): Entry?
     @Query("SELECT * FROM resets WHERE week = :week") suspend fun reset(week: String): WeekReset?

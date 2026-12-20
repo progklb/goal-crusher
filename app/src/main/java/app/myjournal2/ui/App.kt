@@ -20,6 +20,11 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,6 +43,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.myjournal2.JournalViewModel
+import app.myjournal2.ListPage
+import app.myjournal2.YearPage
 import java.time.LocalDate
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
@@ -63,7 +70,7 @@ private val YearIcon: ImageVector by lazy {
 }
 
 @Composable
-fun JournalApp(vm: JournalViewModel) {
+fun JournalApp(vm: JournalViewModel, openLetters: Int = 0) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = Tab.entries.firstOrNull { it.route == entry?.destination?.route } ?: Tab.Today
@@ -74,6 +81,8 @@ fun JournalApp(vm: JournalViewModel) {
             restoreState = true
         }
     }
+    // From the "your letter is ready" notification.
+    LaunchedEffect(openLetters) { if (openLetters > 0) { vm.openYearPage(YearPage.Letter); go(Tab.Year) } }
     val p = LocalPaper.current
     BoxWithConstraints(Modifier.fillMaxSize().background(p.bar)) {
         if (maxWidth >= 600.dp) {
@@ -153,6 +162,21 @@ private fun BottomBar(current: Tab, go: (Tab) -> Unit) {
     }
 }
 
+/** A tab with pages inside it: a row of page buttons, then the chosen page, in one scrolling Page. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> SubPages(pages: List<T>, current: T, label: (T) -> String, open: (T) -> Unit, content: @Composable (T) -> Unit) {
+    // Keyed on the page, so each one starts at the top.
+    key(current) {
+        Page { _ ->
+            FlowRow(Modifier.padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                pages.forEach { pg -> GhostButton(label(pg), selected = pg == current) { open(pg) } }
+            }
+            content(current)
+        }
+    }
+}
+
 @Composable
 private fun Screens(nav: NavHostController, vm: JournalViewModel, go: (Tab) -> Unit) {
     val data by vm.data.collectAsStateWithLifecycle()
@@ -170,7 +194,22 @@ private fun Screens(nav: NavHostController, vm: JournalViewModel, go: (Tab) -> U
         composable(Tab.Week.route) { WeekScreen(vm, data, cursor, openDay) }
         composable(Tab.Planning.route) { PlanningScreen(vm, data, cursor) }
         composable(Tab.Habits.route) { HabitsScreen(vm, data, cursor) }
-        composable(Tab.Lists.route) { ListsScreen(vm, data) }
-        composable(Tab.Year.route) { YearScreen(vm, data, cursor, openDay) }
+        composable(Tab.Lists.route) {
+            SubPages(ListPage.entries, cursor.listPage, { it.label }, vm::openListPage) { pg ->
+                when (pg) {
+                    ListPage.Quests -> SideQuestsScreen(vm, data, cursor) { vm.openYearPage(YearPage.Letter); go(Tab.Year) }
+                    ListPage.Lists -> ListsScreen(vm, data)
+                }
+            }
+        }
+        composable(Tab.Year.route) {
+            SubPages(YearPage.entries, cursor.yearPage, { it.label }, vm::openYearPage) { pg ->
+                when (pg) {
+                    YearPage.Glance -> YearScreen(vm, data, cursor, openDay)
+                    YearPage.ThenAgain -> Page { wide -> ThenAgainPage(vm, data, cursor.thenYear, wide) }
+                    YearPage.Letter -> Page { wide -> LettersPage(vm, data, wide) }
+                }
+            }
+        }
     }
 }

@@ -8,7 +8,9 @@ import java.util.Locale
 
 /** Dates are stored as ISO yyyy-MM-dd strings, quarters as "2026-Q4", months as "2026-12". */
 object Dates {
-    fun today(): LocalDate = LocalDate.now()
+    /** Debug builds can pretend it's another day (see MainActivity), to test sealed letters and year ends. */
+    @Volatile var debugToday: LocalDate? = null
+    fun today(): LocalDate = debugToday ?: LocalDate.now()
     fun key(d: LocalDate): String = d.toString()
     fun parse(k: String): LocalDate = LocalDate.parse(k)
     fun monday(d: LocalDate): LocalDate = d.minusDays((d.dayOfWeek.value - 1).toLong())

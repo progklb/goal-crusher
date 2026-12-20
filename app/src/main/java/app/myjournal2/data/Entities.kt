@@ -2,6 +2,7 @@ package app.myjournal2.data
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /** A checklist line: goal step, list item. */
@@ -116,4 +117,46 @@ data class CyclePlan(
     val wins: String = "",
     val struggles: String = "",
     val carry: String = "",
+)
+
+/** One prompt on a Then & Again page: answered on 1 January (then) and again on 31 December. */
+data class ThenRow(val prompt: String, val then: String = "", val again: String = "")
+
+/** A year's Then & Again page. [thenOn] / [againOn]: the day each column was first filled in. */
+@Entity(tableName = "then_again")
+data class ThenAgain(
+    @PrimaryKey val year: Int,
+    val rows: List<ThenRow> = emptyList(),
+    val thenOn: String? = null,
+    val againOn: String? = null,
+)
+
+/**
+ * A letter to future me. While [sealedAt] is null it's a draft. Once sealed it stays hidden
+ * (and can't be changed) until [openOn].
+ */
+@Entity(tableName = "letters")
+data class Letter(
+    @PrimaryKey val id: String,
+    val writtenYear: Int,
+    val text: String = "",
+    val openOn: String,
+    val sealedAt: Long? = null,
+    val created: Long,
+)
+
+/**
+ * One of the year's 52 side quests. [slot] is 1..52. [carried]: moved on to next year
+ * at the year's end (shown as ">" like a migrated task).
+ */
+@Entity(tableName = "side_quests", indices = [Index(value = ["year", "slot"], unique = true)])
+data class SideQuest(
+    @PrimaryKey val id: String,
+    val year: Int,
+    val slot: Int,
+    val text: String,
+    val category: String? = null,
+    val done: Boolean = false,
+    val doneOn: String? = null,
+    val carried: Boolean = false,
 )

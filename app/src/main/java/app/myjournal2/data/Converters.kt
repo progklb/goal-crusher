@@ -54,4 +54,14 @@ class Converters {
     @TypeConverter
     fun jsonToCheckMap(s: String): Map<String, List<Check>> =
         JSONObject(s).let { o -> o.keys().asSequence().associateWith { jsonToChecks(o.getJSONArray(it).toString()) } }
+
+    @TypeConverter
+    fun thenRowsToJson(l: List<ThenRow>): String = JSONArray().apply {
+        l.forEach { put(JSONObject().put("p", it.prompt).put("t", it.then).put("a", it.again)) }
+    }.toString()
+
+    @TypeConverter
+    fun jsonToThenRows(s: String): List<ThenRow> = JSONArray(s).let { a ->
+        List(a.length()) { i -> a.getJSONObject(i).let { ThenRow(it.optString("p"), it.optString("t"), it.optString("a")) } }
+    }
 }

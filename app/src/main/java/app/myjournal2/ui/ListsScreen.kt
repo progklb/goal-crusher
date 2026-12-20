@@ -3,6 +3,7 @@ package app.myjournal2.ui
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,7 @@ fun ListsScreen(vm: JournalViewModel, data: JournalData) {
             }
         }
         Spacer(Modifier.height(18.dp))
-        CardGrid(data.lists.size, minWidth = 280.dp) { i -> ListCard(vm, data.lists[i]) }
+        CardGrid(data.lists.size, minWidth = 280.dp) { i -> key(data.lists[i].id) { ListCard(vm, data.lists[i]) } }
     }
 }
 

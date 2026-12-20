@@ -23,7 +23,7 @@ fun GoalsScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor) {
         NewGoal { t, w -> vm.addGoal(cursor.quarter, t, w) }
         Spacer(Modifier.height(18.dp))
         if (goals.isEmpty()) EmptyText("No goals for this quarter yet. Add one above and break it into small steps.")
-        CardGrid(goals.size, minWidth = 300.dp) { i -> GoalCard(vm, goals[i]) }
+        CardGrid(goals.size, minWidth = 300.dp) { i -> key(goals[i].id) { GoalCard(vm, goals[i]) } }
     }
 }
 

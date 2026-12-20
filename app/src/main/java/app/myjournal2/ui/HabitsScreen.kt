@@ -9,6 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,10 +37,17 @@ fun HabitsScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor) {
         JCard(Modifier.fillMaxWidth()) {
             if (data.habits.isEmpty()) EmptyText("No habits yet. Start with one or two you really want to keep.")
             else BoxWithConstraints(Modifier.fillMaxWidth()) {
-                // Cells grow to fill a wide screen, down to a 30dp minimum (then the grid scrolls sideways).
-                val nameW = 180.dp
+                // Cells grow to fill a wide screen, down to a 26dp minimum (then the grid scrolls sideways).
+                val nameW = if (maxWidth >= 700.dp) 160.dp else 120.dp
                 val trailing = 48.dp
-                val cell = ((maxWidth - nameW - trailing) / days.size).coerceIn(30.dp, 40.dp)
+                val cell = ((maxWidth - nameW - trailing) / days.size - 2.dp).coerceIn(26.dp, 40.dp)
+                val scroll = rememberScrollState()
+                val density = LocalDensity.current.density
+                // On a narrow screen, start with today in view.
+                LaunchedEffect(m) {
+                    val i = days.indexOf(today)
+                    if (i > 0) scroll.scrollTo(((cell + 2.dp).value * density * (i - 3)).toInt().coerceAtLeast(0))
+                }
                 Row {
                     // Names stay put while the days scroll.
                     Column {
@@ -51,7 +60,7 @@ fun HabitsScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor) {
                             }
                         }
                     }
-                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                    Row(Modifier.weight(1f).horizontalScroll(scroll)) {
                         Column {
                             Row { days.forEach { Text("${it.dayOfMonth}", Modifier.width(cell + 2.dp).height(24.dp), fontSize = 13.sp, color = p.soft, textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
                             data.habits.forEach { h ->

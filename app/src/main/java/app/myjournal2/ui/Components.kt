@@ -79,10 +79,10 @@ fun GhostButton(
         modifier.heightIn(min = 44.dp).widthIn(min = 44.dp)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
         shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.5.dp, if (selected) p.plum else p.line),
+        border = BorderStroke(1.5.dp, if (selected) p.chip else p.line),
         contentPadding = PaddingValues(horizontal = 14.dp),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected) p.plum else p.card,
+            containerColor = if (selected) p.chip else p.card,
             contentColor = if (selected) Color.White else p.ink,
         ),
     ) { Text(text, fontWeight = FontWeight.Bold, fontSize = if (text.length <= 1) 22.sp else 15.sp) }

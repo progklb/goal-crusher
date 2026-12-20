@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -18,11 +19,9 @@ import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +42,8 @@ data class Paper(
     val line: Color,
     val barText: Color,
     val barSoft: Color,
+    /** Selected toggle fill: plum, lifted in dark mode so it stands out from the page. */
+    val chip: Color,
 )
 
 val Coral = Color(0xFFFF6B57)
@@ -51,22 +52,24 @@ val Plum = Color(0xFF3B2346)
 private val LightPaper = Paper(
     bg = Color(0xFFFFFDFB), dot = Color(0xFFE6DBE3), ink = Color(0xFF2A1D30), soft = Color(0xFF6F5F74),
     plum = Plum, bar = Plum, pink = Color(0xFFF8DCD6), coral = Coral, card = Color(0xD9FFFFFF),
-    line = Color(0xFFE8DDE5), barText = Color(0xFFE9DCEF), barSoft = Color(0xFFF8C9C1),
+    line = Color(0xFFE8DDE5), barText = Color(0xFFE9DCEF), barSoft = Color(0xFFF8C9C1), chip = Plum,
 )
 private val DarkPaper = Paper(
     bg = Color(0xFF1C1420), dot = Color(0xFF33263A), ink = Color(0xFFF3EAF2), soft = Color(0xFFBBA9BF),
     plum = Plum, bar = Color(0xFF2A1832), pink = Color(0xFF4A2B3D), coral = Coral, card = Color(0xD9251A2B),
-    line = Color(0xFF3D2E44), barText = Color(0xFFE9DCEF), barSoft = Color(0xFFF8C9C1),
+    line = Color(0xFF3D2E44), barText = Color(0xFFE9DCEF), barSoft = Color(0xFFF8C9C1), chip = Color(0xFF6E4483),
 )
 
 val LocalPaper = staticCompositionLocalOf { LightPaper }
 
-@OptIn(ExperimentalTextApi::class)
-private fun variable(res: Int, w: Int) =
-    Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
-
-val Caveat = FontFamily(variable(R.font.caveat, 600), variable(R.font.caveat, 700))
-val Nunito = FontFamily(variable(R.font.nunito, 400), variable(R.font.nunito, 600), variable(R.font.nunito, 700))
+// Static weights cut from the variable fonts: Android ignores variable axes on some versions,
+// and Nunito's default instance is ExtraLight.
+val Caveat = FontFamily(Font(R.font.caveat_bold, FontWeight.Bold))
+val Nunito = FontFamily(
+    Font(R.font.nunito_regular, FontWeight.Normal),
+    Font(R.font.nunito_semibold, FontWeight.SemiBold),
+    Font(R.font.nunito_bold, FontWeight.Bold),
+)
 
 /** Handwritten heading styles. */
 object Hand {
@@ -86,7 +89,7 @@ fun JournalTheme(content: @Composable () -> Unit) {
         onSurfaceVariant = p.soft, outline = p.line, outlineVariant = p.line,
         primaryContainer = p.pink, onPrimaryContainer = p.ink,
     )
-    val body = TextStyle(fontFamily = Nunito, fontSize = 16.sp, lineHeight = 24.sp, color = p.ink)
+    val body = TextStyle(fontFamily = Nunito, fontSize = 16.sp, lineHeight = 24.sp)
     val base = Typography()
     val type = Typography(
         bodyLarge = body, bodyMedium = body.copy(fontSize = 15.sp), bodySmall = body.copy(fontSize = 14.sp, lineHeight = 20.sp),
@@ -96,7 +99,9 @@ fun JournalTheme(content: @Composable () -> Unit) {
         titleMedium = base.titleMedium.copy(fontFamily = Nunito, fontWeight = FontWeight.Bold),
     )
     CompositionLocalProvider(LocalPaper provides p) {
-        MaterialTheme(colorScheme = scheme, typography = type, content = content)
+        MaterialTheme(colorScheme = scheme, typography = type) {
+            CompositionLocalProvider(LocalContentColor provides p.ink, content = content)
+        }
     }
 }
 

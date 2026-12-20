@@ -57,3 +57,31 @@ touching that one's data.
 - `ui/` – theme (dot-grid paper, Lunar Silver palette of moonstone grey, silver and rose gold, Caveat and Nunito), celestial touches in `Celestial.kt`, shared components and one file per tab.
 
 Fonts: Caveat and Nunito, SIL Open Font License (see `licenses/`), bundled as static weights.
+
+## Releases
+
+Every push to `main` runs [`.github/workflows/release.yml`](.github/workflows/release.yml) on GitHub:
+it builds the debug APK and publishes a pre-release named like `v1.0.0-build.12` (the version from
+`app/build.gradle.kts` plus the run number). The APK is attached as `GoalCrusher-<version>-debug.apk`, and the notes
+come from [`scripts/release-notes.sh`](scripts/release-notes.sh): the commits since the last release, the screenshots
+from `docs/screenshots`, and how to install. [`RELEASE_NOTES.md`](RELEASE_NOTES.md) is the same script's output for
+this first version, so you can see what the notes look like.
+
+To make a local debug APK:
+
+```bash
+./gradlew assembleDebug
+cp app/build/outputs/apk/debug/app-debug.apk dist/GoalCrusher-1.0.0-debug.apk
+```
+
+### Let release builds update the app on your devices (optional, once)
+
+Android only installs an update over an app signed with the same key. The GitHub builder makes a new key every time,
+so out of the box each release APK would have to be installed fresh (losing the app's data). To sign release builds
+with the same debug key as the builds made on this Mac:
+
+1. On the Mac, copy the key to the clipboard: `base64 -i ~/.android/debug.keystore | pbcopy`
+2. On GitHub, open the repository's **Settings → Secrets and variables → Actions → New repository secret**.
+3. Name it `DEBUG_KEYSTORE_BASE64`, paste, and save.
+
+It's Android's standard debug key, not a release key. Keep the repository's secrets private all the same.

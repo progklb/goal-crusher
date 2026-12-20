@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon version: mountain and star in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Scaled 0.85 around the centre so the round mask never clips the art. -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M20,82 L50,40 L60,54 L68,46 L90,82 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M50,19 Q50,28 59,28 Q50,28 50,37 Q50,28 41,28 Q50,28 50,19 Z" />
+    </group>
+</vector>

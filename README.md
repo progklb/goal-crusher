@@ -1,5 +1,7 @@
 # Goal Crusher
 
+<img src="docs/icon.png" width="96" alt="Goal Crusher icon: a silver mountain with a rose-gold star above it">
+
 A bullet-journal style planner and journal for Android, inspired by JashiiCorrin's journalling systems.
 Native Kotlin + Jetpack Compose app, which began as a port of the *My Journal* web prototype (hence the repo name). Everything is stored on the
 device (Room database); no account, no internet permission. The only permission it asks for is notifications, when you seal a letter, and it works without it.
@@ -51,6 +53,7 @@ touching that one's data.
 - `data/` – Room entities, DAO, database (versions 2 and 3 add planning, Then & Again, letters and side quests with automatic migrations, so existing data is kept), date helpers, the cycle calendar (`Cycles.kt`), fixed text.
 - `LetterReminder.kt` – the opening-day notification (WorkManager, so it survives reboots).
 - `JournalViewModel.kt` – one snapshot of all data plus the current day/month/year and which Planning page and cycle is open.
+- Icon: "Summit star", adaptive vector layers in `res/drawable/ic_launcher_*.xml` (with a monochrome layer for themed icons).
 - `ui/` – theme (dot-grid paper, Lunar Silver palette of moonstone grey, silver and rose gold, Caveat and Nunito), celestial touches in `Celestial.kt`, shared components and one file per tab.
 
 Fonts: Caveat and Nunito, SIL Open Font License (see `licenses/`), bundled as static weights.

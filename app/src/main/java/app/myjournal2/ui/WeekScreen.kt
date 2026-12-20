@@ -67,8 +67,9 @@ private fun DayCard(data: JournalData, d: LocalDate, onClick: () -> Unit) {
     val journaled = data.entries[k]?.text?.isNotBlank() == true
     val shape = RoundedCornerShape(14.dp)
     Column(
-        Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(shape).background(p.card)
-            .border(1.5.dp, if (d == Dates.today()) Coral else p.line, shape)
+        Modifier.fillMaxWidth().heightIn(min = 120.dp)
+            .then(if (d == Dates.today()) Modifier.celestialBorder(Coral, p.bg, radius = 14.dp, accent = Gold) else Modifier.border(1.5.dp, p.edge, shape))
+            .clip(shape).background(p.card)
             .clickable(onClick = onClick).padding(10.dp),
     ) {
         Text("${Dates.dayShort(d)} ${d.dayOfMonth}", style = Hand.h3.copy(fontSize = 24.sp, lineHeight = 26.sp), color = p.ink)

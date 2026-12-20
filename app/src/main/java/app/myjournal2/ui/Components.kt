@@ -33,9 +33,9 @@ fun JCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Composab
     val p = LocalPaper.current
     Column(
         modifier
+            .celestialBorder(p.edge, p.bg)
             .clip(RoundedCornerShape(16.dp))
             .background(p.card)
-            .border(1.5.dp, p.line, RoundedCornerShape(16.dp))
             .padding(padding),
         content = content,
     )
@@ -98,11 +98,14 @@ fun PeriodBar(
     onNext: () -> Unit,
     extra: (@Composable () -> Unit)? = null,
 ) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GhostButton("‹", description = prevLabel, onClick = onPrev)
-        Text(title, Modifier.weight(1f), style = Hand.h2, color = LocalPaper.current.ink)
-        extra?.invoke()
-        GhostButton("›", description = nextLabel, onClick = onNext)
+    Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GhostButton("‹", description = prevLabel, onClick = onPrev)
+            Text(title, Modifier.weight(1f), style = Hand.h2, color = LocalPaper.current.ink)
+            extra?.invoke()
+            GhostButton("›", description = nextLabel, onClick = onNext)
+        }
+        PhaseDivider(Modifier.padding(start = 52.dp, top = 2.dp))
     }
 }
 
@@ -233,4 +236,11 @@ fun rememberAutosave(key: Any, stored: String, save: (String) -> Unit): Autosave
     val pending by rememberUpdatedState(if (dirty) text else null)
     DisposableEffect(key) { onDispose { pending?.let { latestSave(it) } } }
     return Autosave(text, { v -> text = v; dirty = true }, status)
+}
+
+/** Moon phases under a page title. */
+@Composable
+fun PhaseDivider(modifier: Modifier = Modifier) {
+    val p = LocalPaper.current
+    MoonPhases(p.bg, p.moon, modifier)
 }

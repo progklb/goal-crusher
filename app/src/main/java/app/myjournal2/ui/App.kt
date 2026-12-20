@@ -78,8 +78,9 @@ fun JournalApp(vm: JournalViewModel) {
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Column(Modifier.fillMaxWidth().background(p.bar).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Row(Modifier.fillMaxWidth().starField(p.bar, seed = 3).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("My Journal", style = Hand.title.copy(fontSize = 40.sp, lineHeight = 42.sp), color = Color.White)
+                    Moon(p.bar, Modifier.padding(start = 8.dp, bottom = 10.dp))
                 }
                 DotGrid(Modifier.weight(1f).fillMaxWidth()) { Screens(nav, vm, go) }
                 BottomBar(current, go)
@@ -92,13 +93,16 @@ fun JournalApp(vm: JournalViewModel) {
 private fun Rail(current: Tab, go: (Tab) -> Unit) {
     val p = LocalPaper.current
     NavigationRail(
-        Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding().width(104.dp),
-        containerColor = p.bar,
+        Modifier.fillMaxHeight().width(104.dp).starField(p.bar, seed = 11, clearTop = 150.dp, clearBottom = 600.dp).statusBarsPadding().navigationBarsPadding(),
+        containerColor = Color.Transparent,
         header = {
-            Text(
-                "My\nJournal", Modifier.padding(top = 12.dp, bottom = 24.dp),
-                style = Hand.title.copy(fontSize = 34.sp, lineHeight = 32.sp), color = Color.White, textAlign = TextAlign.Center,
-            )
+            Box(Modifier.padding(top = 12.dp, bottom = 24.dp)) {
+                Text(
+                    "My\nJournal", Modifier.padding(top = 10.dp),
+                    style = Hand.title.copy(fontSize = 34.sp, lineHeight = 32.sp), color = Color.White, textAlign = TextAlign.Center,
+                )
+                Moon(p.bar, Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-8).dp), size = 22.dp)
+            }
         },
     ) {
         Spacer(Modifier.height(8.dp))
@@ -117,7 +121,7 @@ private fun Rail(current: Tab, go: (Tab) -> Unit) {
 @Composable
 private fun BottomBar(current: Tab, go: (Tab) -> Unit) {
     val p = LocalPaper.current
-    NavigationBar(containerColor = p.bar) {
+    NavigationBar(Modifier.starField(p.bar, seed = 5, quiet = true), containerColor = Color.Transparent) {
         Tab.entries.forEach { t ->
             NavigationBarItem(
                 selected = t == current, onClick = { go(t) },

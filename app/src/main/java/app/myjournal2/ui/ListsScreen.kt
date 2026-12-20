@@ -18,7 +18,8 @@ import app.myjournal2.data.JournalList
 fun ListsScreen(vm: JournalViewModel, data: JournalData) {
     val ideas = Content.listIdeas.filter { idea -> data.lists.none { it.name == idea } }
     Page { _ ->
-        Heading("Lists", Modifier.padding(bottom = 18.dp), style = Hand.h2)
+        Heading("Lists", style = Hand.h2)
+        PhaseDivider(Modifier.padding(top = 2.dp, bottom = 18.dp))
         JCard(Modifier.fillMaxWidth()) {
             AddRow("Name a new list", "Create list", primary = true) { vm.addList(it) }
             if (ideas.isNotEmpty()) {

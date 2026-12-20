@@ -2,7 +2,7 @@
 
 A bullet-journal style planner and journal for Android, inspired by JashiiCorrin's journalling systems.
 Native Kotlin + Jetpack Compose port of the *My Journal* web prototype. Everything is stored on the
-device (Room database); no account, no internet permission.
+device (Room database); no account, no internet permission. The only permission it asks for is notifications, when you seal a letter, and it works without it.
 
 | Tab | What it does |
 | --- | --- |
@@ -10,8 +10,8 @@ device (Room database); no account, no internet permission.
 | **Week** | Seven day cards (Monday or Sunday start) (tasks done, events, journaled); tap one to open that day. Weekly reset checklist (editable, ticks clear each week) and this week's focus. |
 | **Planning** | Cyclic planning in the style of JashiiCorrin: each quarter is three 4-week cycles plus a reset week (13 weeks, 52 a year). Four pages: **Year map** (all cycles with dates, "you are here", week-start and first-cycle settings), **Quarter** (seasonal look back, a word for the quarter, 1–10 life-area check-in, key dates, 2–3 focuses with a why, steps and an outcome per cycle), **Cycle** (4-week progress, weekly checkpoints per focus, priorities, end-of-cycle review, copy unfinished to the next cycle) and **Reset week** (editable checklist and notes). |
 | **Habits** | Monthly grid; tap a day to tick it. Count per habit for the month. |
-| **Lists** | Named checklists, with quick-start ideas (Books to read, Gift ideas…). |
-| **Year** | Twelve mini calendars: rose gold = journaled, soft pink = logged something. Tap a day to open it. |
+| **Lists** | **Side Quests** (opens first): 52 small things to do this year, about one a week, as in JashiiCorrin's "52 Side Quests". Tick them off (the date is noted), sort into categories (seven of seven plus three bonus, as a guide), reorder, tap ideas to add, and at the year's end carry unfinished ones into next year or let them go. The 2027 list starts with Jess's 52, added once, to tweak. **My lists**: named checklists with quick-start ideas. |
+| **Year** | **Year at a glance**: twelve mini calendars (rose gold = journaled, soft pink = logged something; tap a day to open it). **Then & Again**: the same prompts answered on 1 January and again on 31 December, side by side; prompts can be edited per year and carry over to the next, with a reminder banner at the turn of the year. **Letter to future me**: write, then seal it; it shows only as an envelope with a countdown until its opening day (31 December next year by default), when a notification says it's ready. |
 
 Today and Week show where you are in the cycle calendar, e.g. "Q4 · Cycle 3 · Week 3".
 
@@ -36,12 +36,19 @@ adb -s emulator-5560 install -r app/build/outputs/apk/debug/app-debug.apk
 adb -s emulator-5560 shell am start -n app.myjournal2/.MainActivity
 ```
 
+Debug builds can pretend it's another day, to test sealed letters and year ends (until the app restarts):
+
+```bash
+adb -s emulator-5560 shell am start -S -n app.myjournal2/.MainActivity --es today 2027-12-31
+```
+
 The app id is `app.myjournal2`, so it installs beside the first My Journal app (`app.myjournal`) without
 touching its data.
 
 ## Code map
 
-- `data/` – Room entities, DAO, database (version 2 adds quarter and cycle plans with an automatic migration, so existing entries and goals are kept), date helpers, the cycle calendar (`Cycles.kt`), fixed text.
+- `data/` – Room entities, DAO, database (versions 2 and 3 add planning, Then & Again, letters and side quests with automatic migrations, so existing data is kept), date helpers, the cycle calendar (`Cycles.kt`), fixed text.
+- `LetterReminder.kt` – the opening-day notification (WorkManager, so it survives reboots).
 - `JournalViewModel.kt` – one snapshot of all data plus the current day/month/year and which Planning page and cycle is open.
 - `ui/` – theme (dot-grid paper, Lunar Silver palette of moonstone grey, silver and rose gold, Caveat and Nunito), celestial touches in `Celestial.kt`, shared components and one file per tab.
 

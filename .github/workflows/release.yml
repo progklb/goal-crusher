@@ -1,0 +1,61 @@
+# On every push to main: build the debug APK and publish it as a GitHub pre-release,
+# with notes listing the commits since the last release and the app's screenshots.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history and tags, for the notes
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Optional: sign with the same debug key as your own builds, so each new APK installs over
+      # the last one and keeps its data. See "Releases" in the README for adding the secret.
+      - name: Use the shared debug key
+        if: env.KEYSTORE != ''
+        run: mkdir -p ~/.android && echo "$KEYSTORE" | base64 --decode > ~/.android/debug.keystore
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Version, notes and APK name
+        id: meta
+        run: |
+          name="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+          version="v${name}-build.${{ github.run_number }}"
+          prev="$(git describe --tags --abbrev=0 --match 'v*-build.*' 2>/dev/null || true)"
+          scripts/release-notes.sh "$version" "$prev" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > notes.md
+          cp app/build/outputs/apk/debug/app-debug.apk "GoalCrusher-${version}-debug.apk"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.meta.outputs.version }}" "GoalCrusher-${{ steps.meta.outputs.version }}-debug.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Goal Crusher ${{ steps.meta.outputs.version }}" \
+            --notes-file notes.md \
+            --prerelease

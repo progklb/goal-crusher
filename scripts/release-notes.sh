@@ -55,7 +55,7 @@ echo
 gallery() {
   local heading="$1" prefix="$2" width="$3" n=0 f name page
   # In tab order, then anything else.
-  local order=(today week plan-year plan-quarter plan-cycle plan-reset habits side-quests lists year then-again letter) files=()
+  local order=(today week plan-year plan-goals plan-quarter plan-cycle plan-reset plan-repeating habits side-quests lists year then-again letter) files=()
   for page in "${order[@]}"; do [[ -e "docs/screenshots/$prefix-$page.png" ]] && files+=("docs/screenshots/$prefix-$page.png"); done
   for f in docs/screenshots/"$prefix"-*.png; do
     [[ -e "$f" ]] || continue

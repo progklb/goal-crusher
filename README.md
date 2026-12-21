@@ -10,7 +10,7 @@ device (Room database); no account, no internet permission. The only permission 
 | --- | --- |
 | **Today** | Rapid log (• task, ○ event, – note). Tap a task's dot to tick it (×), "→ tomorrow" moves it on (>). Banner to bring earlier unfinished tasks to today. Journal pane with mood, one thing you're grateful for, a daily prompt and free writing (saves as you type). |
 | **Week** | Seven day cards (Monday or Sunday start) (tasks done, events, journaled); tap one to open that day. Weekly reset checklist (editable, ticks clear each week) and this week's focus. |
-| **Planning** | Cyclic planning in the style of JashiiCorrin: each quarter is three 4-week cycles plus a reset week (13 weeks, 52 a year). Four pages: **Year map** (all cycles with dates, "you are here", week-start and first-cycle settings), **Quarter** (seasonal look back, a word for the quarter, 1–10 life-area check-in, key dates, 2–3 focuses with a why, steps and an outcome per cycle), **Cycle** (4-week progress, weekly checkpoints per focus, priorities, end-of-cycle review, copy unfinished to the next cycle) and **Reset week** (editable checklist and notes). |
+| **Planning** | Cyclic planning in the style of JashiiCorrin: each quarter is three 4-week cycles plus a reset week (13 weeks, 52 a year). Six pages: **Year map** (all cycles with dates, "you are here", week-start and first-cycle settings), **Goals** (every goal, each to finish by a chosen quarter or cycle, grouped by when it's due, with a tick to complete it), **Quarter** (a word for the quarter and its focuses first, each with a why, steps and an outcome per cycle; then a 1–10 life-area check-in, key dates and a seasonal look back), **Cycle** (4-week progress, weekly checkpoints per focus, priorities, end-of-cycle review, copy unfinished to the next cycle), **Reset week** (editable checklist and notes) and **Repeating tasks** (weekly on chosen days, monthly on a date or e.g. the last Friday, or yearly; each shows in the daily log, marked ↻, on the days it's due) |
 | **Habits** | Monthly grid; tap a day to tick it. Count per habit for the month. |
 | **Lists** | **Side Quests** (opens first): 52 small things to do this year, about one a week, as in JashiiCorrin's "52 Side Quests". Tick them off (the date is noted), sort into categories (seven of seven plus three bonus, as a guide), reorder, tap ideas to add, and at the year's end carry unfinished ones into next year or let them go. The 2027 list starts with Jess's 52, added once, to tweak. **My lists**: named checklists with quick-start ideas. |
 | **Year** | **Year at a glance**: twelve mini calendars (rose gold = journaled, soft pink = logged something; tap a day to open it). **Then & Again**: the same prompts answered on 1 January and again on 31 December, side by side; prompts can be edited per year and carry over to the next, with a reminder banner at the turn of the year. **Letter to future me**: write, then seal it; it shows only as an envelope with a countdown until its opening day (31 December next year by default), when a notification says it's ready. |
@@ -50,7 +50,7 @@ touching that one's data.
 
 ## Code map
 
-- `data/` – Room entities, DAO, database (versions 2 and 3 add planning, Then & Again, letters and side quests with automatic migrations, so existing data is kept), date helpers, the cycle calendar (`Cycles.kt`), fixed text.
+- `data/` – Room entities, DAO, database (versions 2 to 4 add planning, Then & Again, letters, side quests, goal dates and repeating tasks with automatic migrations, so existing data is kept), date helpers, the cycle calendar (`Cycles.kt`), fixed text, repeating-task rules (`Repeats.kt`, tested in `app/src/test`; run `./gradlew testDebugUnitTest`).
 - `LetterReminder.kt` – the opening-day notification (WorkManager, so it survives reboots).
 - `JournalViewModel.kt` – one snapshot of all data plus the current day/month/year and which Planning page and cycle is open.
 - Icon: "Summit star", adaptive vector layers in `res/drawable/ic_launcher_*.xml` (with a monochrome layer for themed icons).
@@ -61,17 +61,17 @@ Fonts: Caveat and Nunito, SIL Open Font License (see `licenses/`), bundled as st
 ## Releases
 
 Every push to `main` runs [`.github/workflows/release.yml`](.github/workflows/release.yml) on GitHub:
-it builds the debug APK and publishes a pre-release named like `v1.0.0-build.12` (the version from
+it builds the debug APK and publishes a pre-release named like `v1.1.0-build.12` (the version from
 `app/build.gradle.kts` plus the run number). The APK is attached as `GoalCrusher-<version>-debug.apk`, and the notes
 come from [`scripts/release-notes.sh`](scripts/release-notes.sh): the commits since the last release, the screenshots
 from `docs/screenshots`, and how to install. [`RELEASE_NOTES.md`](RELEASE_NOTES.md) is the same script's output for
-this first version, so you can see what the notes look like.
+the latest local version, so you can see what the notes look like.
 
 To make a local debug APK:
 
 ```bash
 ./gradlew assembleDebug
-cp app/build/outputs/apk/debug/app-debug.apk dist/GoalCrusher-1.0.0-debug.apk
+cp app/build/outputs/apk/debug/app-debug.apk dist/GoalCrusher-1.1.0-debug.apk
 ```
 
 ### Let release builds update the app on your devices (optional, once)

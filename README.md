@@ -67,6 +67,15 @@ come from [`scripts/release-notes.sh`](scripts/release-notes.sh): the commits si
 from `docs/screenshots`, and how to install. [`RELEASE_NOTES.md`](RELEASE_NOTES.md) is the same script's output for
 the latest local version, so you can see what the notes look like.
 
+To release a new version: set `versionCode` and `versionName` in `app/build.gradle.kts`, add a section to
+[`CHANGELOG.md`](CHANGELOG.md), commit, then tag that commit and push both together. The release then uses the tag's
+name and the changelog's words, instead of a `-build` pre-release:
+
+```bash
+git tag -a v1.1.1 -m "Goal Crusher 1.1.1"
+git push origin main --follow-tags
+```
+
 To make a local debug APK:
 
 ```bash

@@ -32,6 +32,17 @@ echo "A bullet-journal style planner and journal for Android, inspired by Jashii
 echo
 echo "## What's new"
 echo
+# A plain version like v1.1.1 uses CHANGELOG.md: its own section and any others newer than the
+# previous release. Builds in between (v1.1.1-build.5) list their commits instead.
+number() { sed -E 's/^v//; s/-build.*//' <<<"$1"; }
+written=""
+if [[ "$version" =~ ^v?[0-9]+(\.[0-9]+)+$ && "$(number "$version")" != "$(number "$prev")" && -f CHANGELOG.md ]]; then
+  written="$(awk -v from="## $(number "$version")" -v to="## $(number "$prev")" \
+    '$0 == to { exit } $0 == from { on = 1 } on { sub(/^## /, "### Version "); print }' CHANGELOG.md)"
+fi
+if [[ -n "$written" ]]; then
+  printf '%s\n\n' "$written"
+else
 echo "$since"
 echo
 # Commit subjects, oldest first, no merges or commits that only update the notes. "feat:"/"fix:" style prefixes are grouped when present.
@@ -47,6 +58,7 @@ if grep -qE '^(feat|fix|docs|chore|refactor|style|perf|test|build|ci)(\(.+\))?!?
 else
   sed 's/^/- /' <<<"$subjects"
   echo
+fi
 fi
 
 echo "## Screenshots"

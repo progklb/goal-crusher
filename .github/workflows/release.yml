@@ -1,5 +1,7 @@
 # On every push to main: build the debug APK and publish it as a GitHub pre-release,
 # with notes listing the commits since the last release and the app's screenshots.
+# When the pushed commit has a version tag (v1.1.1), it's published under that tag as a full
+# release instead, with notes from CHANGELOG.md. Push both together: git push --follow-tags
 name: Build and release
 
 on:
@@ -42,13 +44,18 @@ jobs:
 
       - name: Version, notes and APK name
         id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           name="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
-          version="v${name}-build.${{ github.run_number }}"
-          prev="$(git describe --tags --abbrev=0 --match 'v*-build.*' 2>/dev/null || true)"
+          version="$(git tag --points-at HEAD | grep -xE 'v[0-9]+(\.[0-9]+)+' | sort -V | tail -1 || true)"
+          kind=--latest
+          if [[ -z "$version" ]]; then version="v${name}-build.${{ github.run_number }}"; kind=--prerelease; fi
+          prev="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // ""')"
           scripts/release-notes.sh "$version" "$prev" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > notes.md
           cp app/build/outputs/apk/debug/app-debug.apk "GoalCrusher-${version}-debug.apk"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
 
       - name: Publish release
         env:
@@ -58,4 +65,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Goal Crusher ${{ steps.meta.outputs.version }}" \
             --notes-file notes.md \
-            --prerelease
+            ${{ steps.meta.outputs.kind }}

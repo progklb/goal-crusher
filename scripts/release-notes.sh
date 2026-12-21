@@ -34,8 +34,8 @@ echo "## What's new"
 echo
 echo "$since"
 echo
-# Commit subjects, oldest first, no merges. "feat:"/"fix:" style prefixes are grouped when present.
-subjects="$(git log --reverse --no-merges --format='%s' "$range")"
+# Commit subjects, oldest first, no merges or commits that only update the notes. "feat:"/"fix:" style prefixes are grouped when present.
+subjects="$(git log --reverse --no-merges --format='%s' "$range" | grep -viE '^release notes' || true)"
 if grep -qE '^(feat|fix|docs|chore|refactor|style|perf|test|build|ci)(\(.+\))?!?:' <<<"$subjects"; then
   for group in "feat:New" "fix:Fixes" "perf:Performance" "docs:Docs" "refactor|style|chore|build|ci|test:Other changes"; do
     pat="${group%%:*}"; title="${group#*:}"

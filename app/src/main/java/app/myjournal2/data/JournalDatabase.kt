@@ -8,9 +8,9 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [LogItem::class, Entry::class, Goal::class, Habit::class, JournalList::class, WeekReset::class, Meta::class, QuarterPlan::class, CyclePlan::class, ThenAgain::class, Letter::class, SideQuest::class],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    entities = [LogItem::class, Entry::class, Goal::class, Habit::class, JournalList::class, WeekReset::class, Meta::class, QuarterPlan::class, CyclePlan::class, ThenAgain::class, Letter::class, SideQuest::class, Repeat::class],
+    version = 4,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 @TypeConverters(Converters::class)
 abstract class JournalDatabase : RoomDatabase() {

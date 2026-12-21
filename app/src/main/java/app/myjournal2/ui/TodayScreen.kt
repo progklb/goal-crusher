@@ -88,7 +88,7 @@ private fun DailyLog(vm: JournalViewModel, data: JournalData, cursor: Cursor, da
         }
         if (logs.isEmpty()) EmptyText("Nothing logged yet. Jot down what you need to do, what is happening, or anything on your mind.")
         logs.forEach { l -> LogRow(vm, l) }
-        Hint("• task   × done   > moved on   ○ event   – note. Tap a dot to tick it off.", Modifier.padding(top = 10.dp))
+        Hint("• task   × done   > moved on   ○ event   – note. Tap a dot to tick it off. ↻ repeats: × skips it for this day only.", Modifier.padding(top = 10.dp))
     }
 }
 
@@ -111,14 +111,14 @@ private fun LogRow(vm: JournalViewModel, l: LogItem) {
             contentAlignment = Alignment.CenterStart,
         ) { Text(symbolFor(l), Modifier.padding(start = 6.dp), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = p.ink) }
         Text(
-            l.text, Modifier.weight(1f),
+            if (l.id.startsWith(Repeat.ROW)) "${l.text}  ↻" else l.text, Modifier.weight(1f),
             color = if (faded) p.soft else p.ink,
             textDecoration = if (l.status == LogStatus.DONE) TextDecoration.LineThrough else null,
         )
         if (isTask && l.status == LogStatus.OPEN) {
             TextButton({ vm.migrateToTomorrow(l) }, Modifier.heightIn(min = 44.dp)) { Text("→ tomorrow", color = p.soft, fontSize = 14.sp) }
         }
-        RemoveButton("Delete") { vm.deleteLog(l) }
+        RemoveButton(if (l.id.startsWith(Repeat.ROW)) "Skip for this day" else "Delete") { vm.deleteLog(l) }
     }
 }
 

@@ -31,6 +31,9 @@ data class JournalData(
     val thenAgain: Map<Int, ThenAgain> = emptyMap(),
     val letters: List<Letter> = emptyList(),
     val sideQuests: List<SideQuest> = emptyList(),
+    val repeats: List<Repeat> = emptyList(),
+    /** Ids of every stored row from a repeating task, skipped ones included. */
+    val repeatRows: Set<String> = emptySet(),
 ) {
     /** A year's Then & Again rows: saved ones, else the latest earlier year's prompts, else the starters. */
     fun thenRows(year: Int): List<ThenRow> = thenAgain[year]?.rows
@@ -38,8 +41,23 @@ data class JournalData(
             ?: Keepsakes.thenPrompts.map { ThenRow(it) })
     fun questsIn(year: Int) = sideQuests.filter { it.year == year }
     fun goalsIn(quarterKey: String) = goals.filter { it.quarter == quarterKey }
-    fun logsOn(day: String) = logs.filter { it.date == day }
-    fun openTasksBefore(day: String) = logs.filter { it.type == LogType.TASK && it.status == LogStatus.OPEN && it.date < day }
+    /** A day's log, with the repeating tasks due that day that haven't been ticked, moved or skipped yet. */
+    fun logsOn(day: String): List<LogItem> {
+        val d = LocalDate.parse(day)
+        val due = repeats.filter { it.dueOn(d) && it.rowId(d) !in repeatRows }.map { it.rowOn(d) }
+        return (logs.filter { it.date == day } + due).sortedBy { it.created }
+    }
+    /**
+     * Tasks left open before [day]. A repeating task counts only for its latest missed day, and not
+     * when it's due again on [day], so weeks away from the app don't pile up copies of it.
+     */
+    fun openTasksBefore(day: String): List<LogItem> {
+        val d = LocalDate.parse(day)
+        val missed = repeats.filter { !it.dueOn(d) }.mapNotNull { r ->
+            r.lastBefore(d)?.let { last -> if (r.rowId(last) in repeatRows) logs.firstOrNull { it.id == r.rowId(last) && it.status == LogStatus.OPEN } else r.rowOn(last) }
+        }
+        return logs.filter { it.type == LogType.TASK && it.status == LogStatus.OPEN && it.date < day && !it.id.startsWith(Repeat.ROW) } + missed
+    }
 }
 
 /** Where each screen is looking. Kept here so it survives switching tabs. */
@@ -60,7 +78,7 @@ data class Cursor(
 enum class YearPage(val label: String) { Glance("Year at a glance"), ThenAgain("Then & Again"), Letter("Letter to future me") }
 enum class ListPage(val label: String) { Quests("Side Quests"), Lists("My lists") }
 
-enum class PlanPage(val label: String) { Year("Year map"), Quarter("Quarter"), Cycle("Cycle"), Reset("Reset week") }
+enum class PlanPage(val label: String) { Year("Year map"), Goals("Goals"), Quarter("Quarter"), Cycle("Cycle"), Reset("Reset week"), Repeating("Repeating tasks") }
 
 class JournalViewModel(app: Application) : AndroidViewModel(app) {
     private val dao = JournalDatabase.get(app).dao()
@@ -73,11 +91,11 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
     val cursor = MutableStateFlow(Cursor())
 
     val data: StateFlow<JournalData> = combine(
-        combine(dao.logs(), dao.entries(), dao.goals(), dao.habits()) { l, e, g, h -> JournalData(logs = l, entries = e.associateBy { it.date }, goals = g, habits = h) },
+        combine(dao.logs(), dao.entries(), dao.goals(), dao.habits()) { l, e, g, h -> JournalData(logs = l.filter { it.status != LogStatus.SKIPPED }, repeatRows = l.mapNotNullTo(HashSet()) { x -> x.id.takeIf { it.startsWith(Repeat.ROW) } }, entries = e.associateBy { it.date }, goals = g, habits = h) },
         combine(dao.lists(), dao.resets(), dao.meta()) { l, r, m -> Triple(l, r, m) },
-        combine(dao.quarterPlans(), dao.cyclePlans()) { q, c -> q to c },
+        combine(dao.quarterPlans(), dao.cyclePlans(), dao.repeats()) { q, c, r -> Triple(q, c, r) },
         combine(dao.thenAgain(), dao.letters(), dao.sideQuests()) { t, l, q -> Triple(t, l, q) },
-    ) { base, (lists, resets, meta), (quarters, cycles), (thens, letters, quests) ->
+    ) { base, (lists, resets, meta), (quarters, cycles, repeats), (thens, letters, quests) ->
         val m = meta.associate { it.key to it.value }
         fun strings(k: String) = m[k]?.let { s -> JSONArray(s).let { a -> List(a.length()) { a.getString(it) } } }
         base.copy(
@@ -91,6 +109,7 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
             thenAgain = thens.associateBy { it.year },
             letters = letters,
             sideQuests = quests,
+            repeats = repeats,
             calendar = CycleCalendar(
                 weekStart = if (m[WEEK_START_KEY] == "7") DayOfWeek.SUNDAY else DayOfWeek.MONDAY,
                 yearStarts = m.filterKeys { it.startsWith(YEAR_START_PREFIX) }
@@ -129,8 +148,21 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
     fun migrateToTomorrow(l: LogItem) = io {
         dao.migrate(listOf(l), Dates.key(Dates.parse(l.date).plusDays(1)), ::id)
     }
-    fun bringToToday(day: String) = io { dao.migrate(dao.openTasksBefore(day), day, ::id) }
-    fun deleteLog(l: LogItem) = io { dao.delete(l) }
+    fun bringToToday(day: String) = io { dao.migrate(data.value.openTasksBefore(day), day, ::id) }
+    /** Delete a line. A repeating task is only skipped for that day; it still comes round again. */
+    fun deleteLog(l: LogItem) = io { if (l.id.startsWith(Repeat.ROW)) dao.upsert(l.copy(status = LogStatus.SKIPPED)) else dao.delete(l) }
+
+    // ---- repeating tasks ----
+    /** Add a repeating task, or change one. A new timetable counts from today, so past days don't gain missed tasks. */
+    fun saveRepeat(old: Repeat?, text: String, every: String, weekdays: Set<Int>, day: Int, month: Int, nth: Int) = io {
+        val today = Dates.key(Dates.today())
+        val new = Repeat(old?.id ?: id(), text.trim(), every, weekdays, day, month, nth, old?.paused ?: false, today, old?.created ?: now())
+        val sameTimes = old != null && old.copy(text = new.text, startOn = today) == new
+        dao.upsert(if (sameTimes) new.copy(startOn = old!!.startOn) else new)
+    }
+    /** Pause, or pick up again from today. */
+    fun pauseRepeat(r: Repeat, on: Boolean) = io { dao.upsert(r.copy(paused = on, startOn = if (on) r.startOn else Dates.key(Dates.today()))) }
+    fun deleteRepeat(r: Repeat) = io { dao.delete(r) }
 
     // ---- journal ----
     fun saveEntry(day: String, change: (Entry) -> Entry) = io {
@@ -155,8 +187,8 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- goals ----
-    fun addGoal(quarter: String, title: String, why: String) = io {
-        dao.upsert(Goal(id(), quarter, title.trim(), why.trim(), emptyList(), now()))
+    fun addGoal(quarter: String, title: String, why: String, cycle: Int? = null) = io {
+        dao.upsert(Goal(id(), quarter, title.trim(), why.trim(), emptyList(), now(), cycle = cycle))
     }
     /** Change a goal from its stored copy, so a stale screen copy can't undo another field's save. */
     fun changeGoal(id: String, change: (Goal) -> Goal) = io { dao.goal(id)?.let { dao.upsert(change(it)) } }

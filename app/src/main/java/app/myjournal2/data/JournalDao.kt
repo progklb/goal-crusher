@@ -18,6 +18,9 @@ interface JournalDao {
     @Query("SELECT * FROM meta") fun meta(): Flow<List<Meta>>
     @Query("SELECT * FROM quarter_plans") fun quarterPlans(): Flow<List<QuarterPlan>>
     @Query("SELECT * FROM cycle_plans") fun cyclePlans(): Flow<List<CyclePlan>>
+    @Query("SELECT * FROM repeats ORDER BY created") fun repeats(): Flow<List<Repeat>>
+    @Upsert suspend fun upsert(item: Repeat)
+    @Delete suspend fun delete(item: Repeat)
     @Query("SELECT * FROM then_again") fun thenAgain(): Flow<List<ThenAgain>>
     @Query("SELECT * FROM letters ORDER BY created") fun letters(): Flow<List<Letter>>
     @Query("SELECT * FROM side_quests ORDER BY year, slot") fun sideQuests(): Flow<List<SideQuest>>
@@ -54,8 +57,6 @@ interface JournalDao {
     @Query("SELECT * FROM quarter_plans WHERE quarter = :quarter") suspend fun quarterPlan(quarter: String): QuarterPlan?
     @Query("SELECT * FROM cycle_plans WHERE `key` = :key") suspend fun cyclePlan(key: String): CyclePlan?
     @Query("SELECT * FROM goals WHERE id = :id") suspend fun goal(id: String): Goal?
-    @Query("SELECT * FROM logs WHERE type = 'task' AND status = 'open' AND date < :before")
-    suspend fun openTasksBefore(before: String): List<LogItem>
 
     /** Mark each task migrated and copy it, open, onto [to]. */
     @Transaction

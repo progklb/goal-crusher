@@ -34,17 +34,20 @@ import java.time.ZoneOffset
 @Composable
 fun PlanningScreen(vm: JournalViewModel, data: JournalData, cursor: Cursor) {
     val at = vm.planAt(data, cursor)
-    Page { wide ->
+    // Keyed, so each page opens at its top.
+    key(cursor.planPage) { Page { wide ->
         FlowRow(Modifier.padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PlanPage.entries.forEach { pg -> GhostButton(pg.label, selected = cursor.planPage == pg) { vm.openPlan(pg) } }
         }
         when (cursor.planPage) {
             PlanPage.Year -> YearMap(vm, data, at)
+            PlanPage.Goals -> GoalsPage(vm, data, wide)
+            PlanPage.Repeating -> RepeatingPage(vm, data, wide)
             PlanPage.Quarter -> QuarterPage(vm, data, at, wide)
             PlanPage.Cycle -> CyclePage(vm, data, at, wide)
             PlanPage.Reset -> ResetPage(vm, data, at, wide)
         }
-    }
+    } }
 }
 
 /** A small rounded tag like "Q1 · Cycle 2 · Week 3", used on Today and Week too. */
@@ -200,32 +203,34 @@ private fun QuarterPage(vm: JournalViewModel, data: JournalData, at: Triple<Int,
     val (py, pq) = CycleCalendar.shiftQuarter(y, q, -1)
     PeriodBar("Q${q + 1} $y", "Previous quarter", "Next quarter", { vm.movePlanQuarter(-1) }, { vm.movePlanQuarter(1) })
     Hint(Dates.range(cal.quarterStart(y, q), cal.quarterEnd(y, q)) + " · three cycles and a reset week", Modifier.padding(start = 52.dp, bottom = 18.dp).offset(y = (-12).dp))
+    // This quarter's plan first: intention, then focuses. The look back sits underneath.
     TwoPane(
-        wide,
+        wide, leftWeight = 0.8f, gap = 18.dp,
         left = {
-            JCard(Modifier.fillMaxWidth()) {
-                Heading("Looking back at Q${pq + 1} $py")
-                Hint("A seasonal reflection before you plan.", Modifier.padding(top = 4.dp))
-                listOf(
-                    Triple("What went well?", plan.wentWell) { v: String -> { x: QuarterPlan -> x.copy(wentWell = v) } },
-                    Triple("What was hard?", plan.hard) { v: String -> { x: QuarterPlan -> x.copy(hard = v) } },
-                    Triple("What did I learn?", plan.learned) { v: String -> { x: QuarterPlan -> x.copy(learned = v) } },
-                    Triple("What do I want more of, and less of?", plan.moreLess) { v: String -> { x: QuarterPlan -> x.copy(moreLess = v) } },
-                    Triple("What am I letting go of?", plan.letGo) { v: String -> { x: QuarterPlan -> x.copy(letGo = v) } },
-                ).forEachIndexed { i, (label, stored, set) ->
-                    val a = rememberAutosave("$key-r$i", stored) { v -> vm.saveQuarterPlan(key, set(v)) }
-                    FieldLabel(label)
-                    JTextField(a.text, a.onChange, Modifier.fillMaxWidth(), singleLine = false, minLines = 2)
-                }
-            }
-        },
-        right = {
             val word = rememberAutosave("$key-word", plan.word) { v -> vm.saveQuarterPlan(key) { it.copy(word = v) } }
             JCard(Modifier.fillMaxWidth()) {
                 Heading("Intention")
                 FieldLabel("A word or intention for this quarter")
                 JTextField(word.text, word.onChange, Modifier.fillMaxWidth(), placeholder = "e.g. Steady, Bloom, Lighter")
-                FieldLabel("How is each part of life feeling? (1–10)")
+            }
+            if (wide) { Spacer(Modifier.height(18.dp)); NewFocus(goals.size) { t, w -> vm.addGoal(key, t, w) } }
+        },
+        right = {
+            Heading("Focuses", style = Hand.h2)
+            Hint("Two or three gentle, realistic goals for this quarter, with a planned outcome for each cycle.", Modifier.padding(top = 4.dp, bottom = 14.dp))
+            if (goals.isEmpty()) EmptyText("No focuses for this quarter yet.")
+            goals.forEach { g -> key(g.id) { FocusCard(vm, g, y, q, cal) }; Spacer(Modifier.height(18.dp)) }
+            // On a phone the focuses come straight after the intention, and adding one comes last.
+            if (!wide) NewFocus(goals.size) { t, w -> vm.addGoal(key, t, w) }
+        },
+    )
+    Spacer(Modifier.height(18.dp))
+    TwoPane(
+        wide,
+        left = {
+            JCard(Modifier.fillMaxWidth()) {
+                Heading("Life check-in")
+                Hint("How is each part of life feeling, out of 10?", Modifier.padding(top = 4.dp, bottom = 6.dp))
                 Content.lifeAreas.forEach { area ->
                     val stored = plan.areas[area] ?: 0
                     // Slide locally, save once on release.
@@ -253,14 +258,24 @@ private fun QuarterPage(vm: JournalViewModel, data: JournalData, at: Triple<Int,
                 AddRow("e.g. 12 Feb – Sam's birthday", "Add", Modifier.padding(top = 8.dp)) { t -> vm.saveQuarterPlan(key) { it.copy(dates = it.dates + Check(t)) } }
             }
         },
+        right = {
+            JCard(Modifier.fillMaxWidth()) {
+                Heading("Looking back at Q${pq + 1} $py")
+                Hint("A seasonal reflection before you plan.", Modifier.padding(top = 4.dp))
+                listOf(
+                    Triple("What went well?", plan.wentWell) { v: String -> { x: QuarterPlan -> x.copy(wentWell = v) } },
+                    Triple("What was hard?", plan.hard) { v: String -> { x: QuarterPlan -> x.copy(hard = v) } },
+                    Triple("What did I learn?", plan.learned) { v: String -> { x: QuarterPlan -> x.copy(learned = v) } },
+                    Triple("What do I want more of, and less of?", plan.moreLess) { v: String -> { x: QuarterPlan -> x.copy(moreLess = v) } },
+                    Triple("What am I letting go of?", plan.letGo) { v: String -> { x: QuarterPlan -> x.copy(letGo = v) } },
+                ).forEachIndexed { i, (label, stored, set) ->
+                    val a = rememberAutosave("$key-r$i", stored) { v -> vm.saveQuarterPlan(key, set(v)) }
+                    FieldLabel(label)
+                    JTextField(a.text, a.onChange, Modifier.fillMaxWidth(), singleLine = false, minLines = 2)
+                }
+            }
+        },
     )
-    Spacer(Modifier.height(28.dp))
-    Heading("Focuses", style = Hand.h2)
-    Hint("Two or three gentle, realistic focuses. Give each a planned outcome for every cycle.", Modifier.padding(top = 4.dp, bottom = 14.dp))
-    NewFocus(goals.size) { t, w -> vm.addGoal(key, t, w) }
-    Spacer(Modifier.height(18.dp))
-    if (goals.isEmpty()) EmptyText("No focuses for this quarter yet.")
-    CardGrid(goals.size, minWidth = 340.dp, stretch = true) { i -> key(goals[i].id) { FocusCard(vm, goals[i], y, q, cal) } }
 }
 
 @Composable
@@ -288,11 +303,13 @@ private fun FocusCard(vm: JournalViewModel, g: Goal, y: Int, q: Int, cal: CycleC
     val done = g.steps.count { it.done }
     JCard(Modifier.fillMaxWidth().animateContentSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            DoneBox(vm, g)
             Heading(g.title, Modifier.weight(1f))
             RemoveButton("Delete focus", confirm = true) { vm.deleteGoal(g) }
         }
         if (g.why.isNotBlank()) Text(g.why, Modifier.padding(top = 6.dp), color = p.soft, fontStyle = FontStyle.Italic)
-        (0..2).forEach { c ->
+        FinishByButton(g, cal, Modifier.padding(top = 8.dp)) { quarter, cycle -> vm.changeGoal(g.id) { it.copy(quarter = quarter, cycle = cycle) } }
+        (0..(g.cycle ?: 2)).forEach { c ->
             val o = rememberAutosave("${g.id}-o$c", g.outcomes.getOrElse(c) { "" }) { v -> vm.setOutcome(g.id, c, v) }
             FieldLabel("Cycle ${c + 1} outcome · ${Dates.range(cal.cycleStart(y, q, c), cal.cycleEnd(y, q, c))}")
             JTextField(o.text, o.onChange, Modifier.fillMaxWidth(), placeholder = "By the end of this cycle…")
@@ -321,7 +338,8 @@ private fun CyclePage(vm: JournalViewModel, data: JournalData, at: Triple<Int, I
     val (y, q, c) = at
     val key = CycleCalendar.cycleKey(y, q, c)
     val plan = data.cyclePlans[key] ?: CyclePlan(key)
-    val goals = data.goalsIn(CycleCalendar.quarterKey(y, q))
+    // A goal to finish by an earlier cycle has no place in this one.
+    val goals = data.goalsIn(CycleCalendar.quarterKey(y, q)).filter { it.cycle == null || it.cycle >= c }.sortedBy { it.cycle != c }
     val today = Dates.today()
     val start = cal.cycleStart(y, q, c)
     val end = cal.cycleEnd(y, q, c)
@@ -346,7 +364,7 @@ private fun CyclePage(vm: JournalViewModel, data: JournalData, at: Triple<Int, I
     }
     if (goals.isEmpty()) {
         JCard(Modifier.fillMaxWidth()) {
-            EmptyText("No focuses for Q${q + 1} yet. Add two or three on the Quarter page, then break them into weekly checkpoints here.")
+            EmptyText("No focuses for this cycle yet. Add two or three on the Quarter page, then break them into weekly checkpoints here.")
             GhostButton("Go to Quarter") { vm.openPlan(PlanPage.Quarter) }
         }
     }
@@ -355,7 +373,11 @@ private fun CyclePage(vm: JournalViewModel, data: JournalData, at: Triple<Int, I
         key(g.id) {
             val pts = (plan.checkpoints[g.id].orEmpty() + List(4) { Check("") }).take(4)
             JCard(Modifier.fillMaxWidth()) {
-                Heading(g.title)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    DoneBox(vm, g)
+                    Heading(g.title, Modifier.weight(1f))
+                }
+                if (g.cycle == c) Text("To finish this cycle", color = p.accentText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 val o = rememberAutosave("${g.id}-o$c", g.outcomes.getOrElse(c) { "" }) { v -> vm.setOutcome(g.id, c, v) }
                 FieldLabel("This cycle's outcome")
                 JTextField(o.text, o.onChange, Modifier.fillMaxWidth(), placeholder = "By the end of this cycle…")

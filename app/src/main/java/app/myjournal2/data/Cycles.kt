@@ -52,7 +52,16 @@ data class CycleCalendar(
     fun quarterStart(year: Int, q: Int): LocalDate = cycleStart(year, q, 0)
     fun quarterEnd(year: Int, q: Int): LocalDate = resetEnd(year, q)
 
+    /** The last day a goal can be finished on time, or null when it has no date. */
+    fun dueDate(g: Goal): LocalDate? {
+        val (y, q) = parseQuarter(g.quarter) ?: return null
+        return if (g.cycle == null) quarterEnd(y, q) else cycleEnd(y, q, g.cycle)
+    }
+
     companion object {
+        /** "2027-Q1" as year and 0-based quarter, or null for a goal with no date. */
+        fun parseQuarter(key: String): Pair<Int, Int>? =
+            key.split("-Q").takeIf { it.size == 2 }?.let { (y, q) -> y.toInt() to q.toInt() - 1 }
         fun quarterKey(year: Int, q: Int) = "$year-Q${q + 1}"
         fun cycleKey(year: Int, q: Int, c: Int) = "$year-Q${q + 1}-C${c + 1}"
         fun resetKey(year: Int, q: Int) = "$year-Q${q + 1}-R"

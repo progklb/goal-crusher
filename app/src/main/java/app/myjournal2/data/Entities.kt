@@ -19,6 +19,8 @@ object LogStatus {
     const val OPEN = "open"
     const val DONE = "done"
     const val MIGRATED = "migrated"
+    /** A repeating task removed from just one day. Never shown. */
+    const val SKIPPED = "skipped"
 }
 
 /** One rapid-log line on a day. */
@@ -44,7 +46,10 @@ data class Entry(
     val hasContent get() = mood.isNotBlank() || grateful.isNotBlank() || text.isNotBlank()
 }
 
-/** A goal for one quarter, e.g. "2026-Q4". */
+/**
+ * A goal, to finish by the end of a quarter ([quarter] "2026-Q4", [cycle] null) or of one of its cycles
+ * ([cycle] 0..2). An empty [quarter] means no date yet. A quarter's goals are its focuses.
+ */
 @Entity(tableName = "goals")
 data class Goal(
     @PrimaryKey val id: String,
@@ -55,6 +60,9 @@ data class Goal(
     val created: Long,
     /** The planned outcome for each of the quarter's three cycles. */
     @ColumnInfo(defaultValue = "[\"\",\"\",\"\"]") val outcomes: List<String> = listOf("", "", ""),
+    val cycle: Int? = null,
+    /** The day it was completed, or null while it's open. */
+    val doneOn: String? = null,
 )
 
 @Entity(tableName = "habits")

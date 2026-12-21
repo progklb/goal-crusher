@@ -40,6 +40,38 @@ class RepeatTest {
         assertEquals("only the latest missed one", listOf("2027-01-11"), data.openTasksBefore("2027-01-13").map { it.date })
         assertEquals("due again today", 0, data.openTasksBefore("2027-01-11").size)
     }
+    /** What moving a task on does to the journal, as the database does it. */
+    private fun JournalData.move(l: LogItem, to: String): JournalData {
+        val copy = copyId(l, to, "n${logs.size}")?.let { LogItem(it, to, LogType.TASK, l.text, LogStatus.OPEN, 9) }
+        val rows = logs.filter { it.id != l.id } + l.copy(status = LogStatus.MIGRATED) + listOfNotNull(copy)
+        return copy(logs = rows, repeatRows = rows.map { it.id }.filter { it.startsWith(Repeat.ROW) }.toSet())
+    }
+    private fun JournalData.on(day: String) = logsOn(day).map { it.status }
+
+    @Test fun movingToAFreeDayAddsOneCopy() {
+        var j = JournalData(repeats = listOf(rep(Every.WEEK, setOf(1), start = "2026-12-21")))
+        j = j.move(j.logsOn("2026-12-21").single(), "2026-12-22")
+        assertEquals(listOf(LogStatus.MIGRATED), j.on("2026-12-21")); assertEquals(listOf(LogStatus.OPEN), j.on("2026-12-22"))
+        j = j.move(j.logsOn("2026-12-22").single(), "2026-12-23")
+        assertEquals(listOf(LogStatus.MIGRATED), j.on("2026-12-22")); assertEquals(listOf(LogStatus.OPEN), j.on("2026-12-23"))
+        assertEquals("next week unaffected", listOf(LogStatus.OPEN), j.on("2026-12-28"))
+        assertEquals("the copy is what's left over", listOf("2026-12-23"), j.openTasksBefore("2026-12-26").map { it.date })
+        assertEquals("due again", 0, j.openTasksBefore("2026-12-28").size)
+        assertEquals("only the newer one", listOf("2026-12-28"), j.openTasksBefore("2026-12-30").map { it.date })
+        val brought = j.move(j.openTasksBefore("2026-12-26").single(), "2026-12-26")
+        assertEquals(listOf(LogStatus.OPEN), brought.on("2026-12-26")); assertEquals(listOf(LogStatus.MIGRATED), brought.on("2026-12-23"))
+    }
+    @Test fun movingToADayItRepeatsOnDoesNotDouble() {
+        var j = JournalData(repeats = listOf(rep(Every.WEEK, setOf(1, 2), start = "2026-12-21")))
+        j = j.move(j.logsOn("2026-12-21").single(), "2026-12-22")
+        assertEquals(listOf(LogStatus.MIGRATED), j.on("2026-12-21")); assertEquals(listOf(LogStatus.OPEN), j.on("2026-12-22"))
+        j = j.move(j.logsOn("2026-12-22").single(), "2026-12-23")
+        assertEquals(listOf(LogStatus.OPEN), j.on("2026-12-23"))
+    }
+    @Test fun ordinaryTasksStillCopy() {
+        val l = LogItem("x", "2026-12-21", LogType.TASK, "Call", LogStatus.OPEN, 1)
+        assertEquals("fresh", JournalData(logs = listOf(l)).copyId(l, "2026-12-22", "fresh"))
+    }
     @Test fun skippedDayStaysHidden() {
         val r = rep(Every.WEEK, setOf(1))
         val data = JournalData(repeats = listOf(r), repeatRows = setOf(r.rowId(d("2026-12-21"))))

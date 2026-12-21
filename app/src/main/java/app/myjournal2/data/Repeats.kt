@@ -60,6 +60,8 @@ data class Repeat(
     companion object {
         /** Log rows that came from a repeating task have ids starting with this. */
         const val ROW = "repeat:"
+        /** Copies made by moving one on: "moved:<repeat id>:<own id>". Otherwise ordinary tasks. */
+        const val MOVED = "moved:"
         const val LAST = 5
     }
 }

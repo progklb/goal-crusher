@@ -47,16 +47,33 @@ data class JournalData(
         val due = repeats.filter { it.dueOn(d) && it.rowId(d) !in repeatRows }.map { it.rowOn(d) }
         return (logs.filter { it.date == day } + due).sortedBy { it.created }
     }
+    /** The repeating task a moved-on copy came from, or null for any other line. */
+    private fun ruleOfCopy(l: LogItem) = if (l.id.startsWith(Repeat.MOVED)) repeats.firstOrNull { it.id == l.id.split(":")[1] } else null
+
     /**
-     * Tasks left open before [day]. A repeating task counts only for its latest missed day, and not
-     * when it's due again on [day], so weeks away from the app don't pile up copies of it.
+     * Tasks left open before [day]. A repeating task counts once at most: its latest missed day, or the
+     * copy that day was moved to. It isn't counted when it's due again on [day], so nothing piles up.
      */
     fun openTasksBefore(day: String): List<LogItem> {
         val d = LocalDate.parse(day)
         val missed = repeats.filter { !it.dueOn(d) }.mapNotNull { r ->
             r.lastBefore(d)?.let { last -> if (r.rowId(last) in repeatRows) logs.firstOrNull { it.id == r.rowId(last) && it.status == LogStatus.OPEN } else r.rowOn(last) }
         }
-        return logs.filter { it.type == LogType.TASK && it.status == LogStatus.OPEN && it.date < day && !it.id.startsWith(Repeat.ROW) } + missed
+        return logs.filter { l ->
+            l.type == LogType.TASK && l.status == LogStatus.OPEN && l.date < day && !l.id.startsWith(Repeat.ROW) &&
+                // A moved copy is out of date once its repeating task has come round again.
+                ruleOfCopy(l)?.let { r -> !r.dueOn(d) && (r.lastBefore(d)?.let { l.date > it.toString() } ?: true) } != false
+        } + missed
+    }
+
+    /**
+     * The id for the copy made when [task] moves to the day [to], built on [fresh]. Null when no copy is
+     * needed, because the same repeating task is already waiting there.
+     */
+    fun copyId(task: LogItem, to: String, fresh: String): String? {
+        val rule = repeats.firstOrNull { task.id.startsWith("${Repeat.ROW}${it.id}:") } ?: ruleOfCopy(task) ?: return fresh
+        val waiting = logsOn(to).any { it.id == rule.rowId(LocalDate.parse(to)) && it.status == LogStatus.OPEN }
+        return if (waiting) null else "${Repeat.MOVED}${rule.id}:$fresh"
     }
 }
 
@@ -146,9 +163,10 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
         dao.upsert(l.copy(status = if (l.status == LogStatus.DONE) LogStatus.OPEN else LogStatus.DONE))
     }
     fun migrateToTomorrow(l: LogItem) = io {
-        dao.migrate(listOf(l), Dates.key(Dates.parse(l.date).plusDays(1)), ::id)
+        moveTo(Dates.key(Dates.parse(l.date).plusDays(1)), listOf(l))
     }
-    fun bringToToday(day: String) = io { dao.migrate(data.value.openTasksBefore(day), day, ::id) }
+    fun bringToToday(day: String) = io { moveTo(day, data.value.openTasksBefore(day)) }
+    private suspend fun moveTo(day: String, tasks: List<LogItem>) = data.value.let { d -> dao.migrate(tasks, day) { d.copyId(it, day, id()) } }
     /** Delete a line. A repeating task is only skipped for that day; it still comes round again. */
     fun deleteLog(l: LogItem) = io { if (l.id.startsWith(Repeat.ROW)) dao.upsert(l.copy(status = LogStatus.SKIPPED)) else dao.delete(l) }
 

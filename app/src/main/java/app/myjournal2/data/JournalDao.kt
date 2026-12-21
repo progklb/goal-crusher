@@ -58,13 +58,14 @@ interface JournalDao {
     @Query("SELECT * FROM cycle_plans WHERE `key` = :key") suspend fun cyclePlan(key: String): CyclePlan?
     @Query("SELECT * FROM goals WHERE id = :id") suspend fun goal(id: String): Goal?
 
-    /** Mark each task migrated and copy it, open, onto [to]. */
+    /** Mark each task migrated and copy it, open, onto [to], unless [newId] gives null. */
     @Transaction
-    suspend fun migrate(tasks: List<LogItem>, to: String, newId: () -> String) {
+    suspend fun migrate(tasks: List<LogItem>, to: String, newId: (LogItem) -> String?) {
         val now = System.currentTimeMillis()
         tasks.forEachIndexed { n, t ->
             upsert(t.copy(status = LogStatus.MIGRATED))
-            upsert(LogItem(newId(), to, LogType.TASK, t.text, LogStatus.OPEN, now + n))
+            val copy = newId(t) ?: return@forEachIndexed
+            upsert(LogItem(copy, to, LogType.TASK, t.text, LogStatus.OPEN, now + n))
         }
     }
 }

@@ -61,7 +61,7 @@ Fonts: Caveat and Nunito, SIL Open Font License (see `licenses/`), bundled as st
 ## Releases
 
 Every push to `main` runs [`.github/workflows/release.yml`](.github/workflows/release.yml) on GitHub:
-it builds the debug APK and publishes a pre-release named like `v1.1.0-build.12` (the version from
+it builds the debug APK and publishes a pre-release named like `v1.1.1-build.12` (the version from
 `app/build.gradle.kts` plus the run number). The APK is attached as `GoalCrusher-<version>-debug.apk`, and the notes
 come from [`scripts/release-notes.sh`](scripts/release-notes.sh): the commits since the last release, the screenshots
 from `docs/screenshots`, and how to install. [`RELEASE_NOTES.md`](RELEASE_NOTES.md) is the same script's output for
@@ -71,7 +71,7 @@ To make a local debug APK:
 
 ```bash
 ./gradlew assembleDebug
-cp app/build/outputs/apk/debug/app-debug.apk dist/GoalCrusher-1.1.0-debug.apk
+cp app/build/outputs/apk/debug/app-debug.apk dist/GoalCrusher-1.1.1-debug.apk
 ```
 
 ### Let release builds update the app on your devices (optional, once)
